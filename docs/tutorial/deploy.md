@@ -225,6 +225,12 @@ kraft/2   active    idle   10.1.188.232  9098/tcp
 
 `````
 
+On VM, some units may show `machine system settings are not optimal - see logs for info` in the
+`Message` column. This is normal for this tutorial and can be ignored, as the units remain `active`.
+The usual cause is the `vm.swappiness` kernel parameter: LXD containers share the value set on the
+host, which is `60` by default on Ubuntu, while Apache Kafka performs best with `1`. For production
+deployments, see [Performance tuning](reference-performance-tuning).
+
 To exit the screen, push `Ctrl+C`.
 
 ## Access Apache Kafka brokers
