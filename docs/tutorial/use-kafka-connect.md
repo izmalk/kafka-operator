@@ -152,7 +152,7 @@ are in `blocked` state. In order to activate them, we need to set up necessary i
 First, activate the OpenSearch application by integrating it with the TLS operator:
 
 ```shell
-juju integrate opensearch self-signed-certificates
+juju integrate opensearch:certificates self-signed-certificates
 ```
 
 Then, activate the Kafka Connect application by integrating it with the Apache Kafka application:
