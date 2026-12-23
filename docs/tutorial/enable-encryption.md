@@ -45,7 +45,9 @@ juju deploy self-signed-certificates --config ca-common-name="Tutorial CA"
 
 <!-- test:await-idle --timeout 1200 --allow-blocked data-integrator -->
 
-Wait for the charm to settle into an `active`/`idle` state, as shown by the `juju status` command.
+Wait for the `self-signed-certificates` application to settle into an `active`/`idle` state, as
+shown by the `juju status` command. The `data-integrator` application stays `blocked` at this point,
+which is expected because you removed its relation in the previous part.
 
 `````{tab-set}
 ---
