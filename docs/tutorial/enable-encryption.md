@@ -140,7 +140,10 @@ juju status --format json | jq -e '.applications["self-signed-certificates"]["ap
 After `kafka`, `kraft`, and `self-signed-certificates` settle into `active`/`idle` states
 (`data-integrator` remains `blocked` until we integrate it again later in this part), the Apache
 Kafka listeners should now have been swapped to the default encrypted port `9093`. This can be
-tested by testing whether the ports are open/closed with `telnet`:
+tested by testing whether the ports are open/closed with `telnet`.
+
+Expect both of the following commands to fail with a connection error. This is correct: the Apache
+Kafka cluster has no active client listeners while no application is integrated with it.
 
 <!-- test:skip -->
 
@@ -151,9 +154,6 @@ telnet <IP address> 9093
 
 where `IP address` is the address of any Charmed Apache Kafka unit, as shown in the `juju status`
 output above (the `Public address` column on VM, or the `Address` column on Kubernetes).
-
-Both commands will be **unable to connect** now, as our Apache Kafka cluster has no active listeners
-due to absence of integrated applications.
 
 ```{caution}
 When no other application is integrated to Charmed Apache Kafka,
