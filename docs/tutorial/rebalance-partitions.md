@@ -15,13 +15,11 @@ kill-timeout: 90m
 
 This is a part of the [Charmed Apache Kafka Tutorial](index.md).
 
-By default, when adding more brokers to a Charmed Apache Kafka cluster, the current allocated
-partitions on the original brokers are not automatically redistributed across the new brokers. This
-can lead to inefficient resource usage and over-provisioning. On the other hand, when removing
-brokers to reduce capacity, partitions assigned to the removed brokers are also not redistributed,
-which can result in under-replicated data at best and permanent data loss at worst.
+Apache Kafka does not move existing partitions by itself when you add or remove brokers. New brokers
+stay underused, and removing a broker that still holds data can result in under-replicated data at
+best and permanent data loss at worst.
 
-To address this, we can make use of
+Charmed Apache Kafka moves the partitions for you, using
 [LinkedIn's Cruise Control](https://github.com/linkedin/cruise-control), which is bundled as part of
 the Charmed Apache Kafka [snap](https://github.com/canonical/charmed-kafka-snap) and
 [rock](https://github.com/canonical/charmed-kafka-rock).
@@ -113,14 +111,19 @@ command: juju show-unit kafka/0 --format json | jq -r '."kafka/0"."public-addres
 KAFKA_UNIT_IP: unit-ip
 -->
 
-% The add and remove steps below rely on the charm moving partitions by itself, because
-% `rebalance mode=add` and `mode=remove` reject broker IDs such as 103 on 4/stable rev 273.
-% Restore the targeted `rebalance` steps (revert the commit that added this note) once
-% canonical/kafka-operator#620 is released to 4/stable and canonical/kafka-operator#626 is fixed.
+The new unit `3` has the broker ID `103`, which is the unit number offset by `100`.
 
-The new unit `3` has the broker ID `103`, which is the unit number offset by `100`. Once Cruise
-Control has collected enough metrics from the new broker, the charm moves some of the existing
-partitions from the other brokers to it. This can take several minutes.
+You don't need to run anything to give the new broker its share of the data. The charm rebalances
+automatically:
+
+1. The new broker joins the cluster and starts reporting its metrics to Cruise Control.
+2. The `kraft` leader, which runs Cruise Control, detects a broker without any partitions. It checks
+   for this periodically, every five minutes by default.
+3. Once Cruise Control has collected enough metrics, it moves some of the existing partitions from
+   the other brokers to the new one.
+
+This can take several minutes. While the partitions are moving, the `juju debug-log` output shows
+`Waiting for task execution to finish` messages from the `kraft` leader.
 
 <!-- test:retry --timeout 2400 --interval 60 --description "Partitions on broker 103" -- broker_has_partitions 103 -->
 
@@ -161,8 +164,9 @@ juju ssh --container kafka kafka/leader \
 
 `````
 
-This should produce an output similar to the result seen below, with broker `3` now having assigned
-partitions present, completing the adding of a new broker to the cluster:
+where `<unit-ip>` is the address of any Charmed Apache Kafka broker unit.
+
+The output should be similar to the one below, with partitions assigned to broker `103`:
 
 ```json
 {
@@ -171,18 +175,19 @@ partitions present, completing the adding of a new broker to the cluster:
     {
       "partitions": [
         {
-          "partition": "__KafkaCruise ControlModelTrainingSamples-10",
+          "partition": "__KafkaCruiseControlPartitionMetricSamples-10",
           "size": 0,
           "offsetLag": 0,
           "isFuture": false
-        },
-      ]  
+        }
+      ]
     }
-  ]  
+  ]
 }
 ```
 
-If the `partitions` list is still empty, wait a few minutes and run the command again.
+If the `partitions` list is still empty, wait a few minutes and run the command again. Do not move
+on to the next section until broker `103` has partitions.
 
 See [File system paths](reference-file-system-paths) for the full mapping of VM snap paths to
 container paths.
