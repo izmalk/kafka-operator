@@ -1,0 +1,17 @@
+stage  shown from         to                 shift
+  1    04 Dec 11:48:35    04 Dec 11:55:43         +0.0 min
+  2    04 Dec 11:56:43    04 Dec 12:47:06        -19.4 min
+  3    04 Dec 12:48:05    04 Dec 13:43:19        -69.8 min
+  4    04 Dec 13:44:19    04 Dec 14:22:48       -243.5 min
+  5    04 Dec 14:23:48    04 Dec 14:48:23       -256.6 min
+  6    04 Dec 14:49:24    04 Dec 16:07:32       -274.2 min
+  7    04 Dec 16:08:32    04 Dec 16:33:07     -29064.3 min
+  8    04 Dec 16:34:07    04 Dec 16:35:31     -29073.8 min
+  stage-1.cast: shifted {'hms': 1}; leader marks moved 0x []; ssh host fixed 0x
+  stage-2.cast: shifted {'hms': 2, 'iso': 2}; leader marks moved 0x []; ssh host fixed 0x
+  stage-3.cast: shifted {'hms': 4, 'log': 101, 'sec': 20, 'ms': 10}; leader marks moved 16x ['kafka/0+', 'kafka/1-', 'kraft/1-', 'kraft/2+']; ssh host fixed 0x
+  stage-4.cast: shifted {}; leader marks moved 0x []; ssh host fixed 0x
+  stage-5.cast: shifted {'hms': 2}; leader marks moved 8x ['kafka/0+', 'kafka/1-', 'kraft/1-', 'kraft/2+']; ssh host fixed 0x
+  stage-6.cast: shifted {'hms': 5, 'asc': 2, 'ms': 11}; leader marks moved 20x ['kafka/0+', 'kafka/2-', 'kraft/1-', 'kraft/2+']; ssh host fixed 0x
+  stage-7.cast: shifted {'hms': 2}; leader marks moved 4x ['kafka/0+', 'kafka/1-']; ssh host fixed 2x
+  stage-8.cast: shifted {'iso': 1}; leader marks moved 0x []; ssh host fixed 0x

@@ -1,0 +1,514 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s enter
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Fri Dec  4 13:57:07 GMT 2026
+  | 
+  |   System load:  1.08               Processes:             441
+  |   Usage of /:   37.6% of 47.39GB   Users logged in:       0
+  |   Memory usage: 44%                IPv4 address for eth0: 10.189.154.27
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 23 updates can be applied immediately.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 12:16:43 2026 from 10.189.154.1
+=== #1 t=10.9 [ubuntu@kafka-tutorial-vm: ~] dur=3.4s enter
+$ juju deploy data-integrator --config topic-name=test-topic --config extra-user-roles=producer,consumer
+  | Deployed "data-integrator" from charm-hub charm "data-integrator", revision 418 in channel latest/stable on ubuntu@24.04/stable
+=== #2 t=59.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju integrate data-integrator kafka
+=== #3 t=115.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:08:11Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | kraft            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | 
+  | Unit                Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle   6        10.6.78.21
+  | kafka/0             active    idle   0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/1*            active    idle   1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/2             active    idle   2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kraft/0             active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/1*            active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/2             active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #4 t=675.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju run data-integrator/leader get-credentials
+  | Running operation 1 with 1 task
+  |   - task 2 on unit-data-integrator-0
+  | 
+  | Waiting for task 2...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |   data: '{"resource": "test-topic", "salt": "7CWnNMVPhi3kFgzH", "extra-user-roles":
+  |     "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+  |     "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  |   endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  |   password: UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ
+  |   resource: test-topic
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #5 t=703.5 [ubuntu@kafka-tutorial-vm: ~] dur=1.2s enter
+$ juju deploy kafka-test-app --channel edge
+  | Deployed "kafka-test-app" from charm-hub charm "kafka-test-app", revision 25 in channel latest/edge on ubuntu@24.04/stable
+=== #6 t=724.9 [ubuntu@kafka-tutorial-vm: ~] dur=23.5s enter ^C
+$ juju ssh kafka-test-app/0 /bin/bash
+  | ^C
+=== #7 t=758.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:09:39Z
+  | 
+  | App              Version  Status   Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active       1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active       3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | kafka-test-app            waiting    0/1  kafka-test-app   latest/edge     25  no       waiting for machine
+  | kraft            4.3.0    active       3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | 
+  | Unit                Workload  Agent       Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle        6        10.6.78.21
+  | kafka-test-app/0    waiting   allocating  7        10.6.78.142                     waiting for machine
+  | kafka/0             active    idle        0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/1*            active    idle        1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/2             active    idle        2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kraft/0             active    idle        3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/1*            active    idle        4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/2             active    idle        5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        pending  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #8 t=762.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:10:30Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | kafka-test-app            active      1  kafka-test-app   latest/edge     25  no       Please relate with Kafka or use the action to run the application without the relat
+  | ion.
+  | kraft            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | 
+  | Unit                Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle   6        10.6.78.21
+  | kafka-test-app/0*   active    idle   7        10.6.78.142                     Please relate with Kafka or use the action to run the application without the relation.
+  | kafka/0             active    idle   0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/1*            active    idle   1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/2             active    idle   2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kraft/0             active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/1*            active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/2             active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #9 t=813.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju ssh kafka-test-app/0 /bin/bash
+  | To run a command as administrator (user "root"), use "sudo <command>".
+  | See "man sudo_root" for details.
+=== #10 t=817.8 [ubuntu@juju-31f30c-7: ~] dur=0.0s enter
+$ CHARM_DIR=/var/lib/juju/agents/unit-kafka-test-app-0/charm
+=== #11 t=833.7 [ubuntu@juju-31f30c-7: ~] dur=0.0s enter
+$ export PYTHONPATH="$CHARM_DIR/lib"
+=== #12 t=840.4 [ubuntu@juju-31f30c-7: ~] dur=0.4s enter
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client --help
+  | usage: client.py [-h] [-t TOPIC] [-u USERNAME] [-p PASSWORD] [-c CONSUMER_GROUP_PREFIX] [-s SERVERS] [-x SECURITY_PROTOCOL] [-n NUM_MESSAGES] [-r REPLICATION_FACTOR]
+  |                  [--num-partitions NUM_PARTITIONS] [--producer] [--consumer] [--cafile-path CAFILE_PATH] [--certfile-path CERTFILE_PATH] [--keyfile-path KEYFILE_PATH]
+  |                  [--mongo-uri MONGO_URI] [--origin ORIGIN]
+  | 
+  | Handler for running a Kafka client
+  | 
+  | options:
+  |   -h, --help            show this help message and exit
+  |   -t TOPIC, --topic TOPIC
+  |                         Kafka topic provided by Kafka Charm
+  |   -u USERNAME, --username USERNAME
+  |                         Kafka username provided by Kafka Charm
+  |   -p PASSWORD, --password PASSWORD
+  |                         Kafka password provided by Kafka Charm
+  |   -c CONSUMER_GROUP_PREFIX, --consumer-group-prefix CONSUMER_GROUP_PREFIX
+  |                         Kafka consumer-group-prefix provided by Kafka Charm
+  |   -s SERVERS, --servers SERVERS
+  |                         comma delimited list of Kafka bootstrap-server strings
+  |   -x SECURITY_PROTOCOL, --security-protocol SECURITY_PROTOCOL
+  |                         security protocol used for authentication
+  |   -n NUM_MESSAGES, --num-messages NUM_MESSAGES
+  |                         number of messages to send from a producer
+  |   -r REPLICATION_FACTOR, --replication-factor REPLICATION_FACTOR
+  |                         replcation.factor for created topics
+  |   --num-partitions NUM_PARTITIONS
+  |                         partitions for created topics
+  |   --producer
+  |   --consumer
+  |   --cafile-path CAFILE_PATH
+  |   --certfile-path CERTFILE_PATH
+  |   --keyfile-path KEYFILE_PATH
+  |   --mongo-uri MONGO_URI
+  |   --origin ORIGIN
+=== #13 t=848.5 [ubuntu@juju-31f30c-7: ~] dur=0.0s enter
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+    -u <username> \
+    -p <password> \
+    -t test-topic \
+    -s "<endpoints>" \
+    -n 10 \
+    -r 3 \
+    --num-partitions 1 \
+    --producer
+  | bash: username: No such file or directory
+=== #14 t=870.0 [ubuntu@juju-31f30c-7: ~] dur=8.9s enter
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+    -u relation-8 \
+    -p UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ \
+    -t test-topic \
+    -s "10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092" \
+    -n 10 \
+    -r 3 \
+    --num-partitions 1 \
+    --producer
+  | 2026-12-04 14:12:24,586 INFO [__main__] (MainThread) (<module>) Creating new topic - test-topic
+  | 2026-12-04 14:12:24,587 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6.78.103', 9092)]>: c
+  | onnecting to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:24,587 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-2 broker version
+  | 2026-12-04 14:12:24,590 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103',
+  | 9092)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:24,594 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 909
+  | 2)]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:24,594 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]
+  | >: Connection complete.
+  | 2026-12-04 14:12:24,696 INFO [kafka.conn] (MainThread) (check_version) Broker version identified as 2.6.0
+  | 2026-12-04 14:12:24,696 INFO [kafka.conn] (MainThread) (check_version) Set configuration api_version=(2, 6, 0) to skip auto check_version requests on startup
+  | 2026-12-04 14:12:24,696 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-2 broker version
+  | 2026-12-04 14:12:24,797 INFO [kafka.conn] (MainThread) (check_version) Broker version identified as 2.6.0
+  | 2026-12-04 14:12:24,797 INFO [kafka.conn] (MainThread) (check_version) Set configuration api_version=(2, 6, 0) to skip auto check_version requests on startup
+  | 2026-12-04 14:12:24,798 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6.78.103', 9092)]>: connectin
+  | g to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:24,798 INFO [kafka.conn] (MainThread) (check_version) Probing node 100 broker version
+  | 2026-12-04 14:12:24,799 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>:
+  |  Exchanging credentials in the clear
+  | 2026-12-04 14:12:24,802 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>: Au
+  | thenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:24,802 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>: Conne
+  | ction complete.
+  | 2026-12-04 14:12:24,802 INFO [kafka.conn] (MainThread) (close) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <connected> [IPv4 ('10.6.78.103', 9092)]>: Clos
+  | ing connection.
+  | 2026-12-04 14:12:24,902 INFO [kafka.conn] (MainThread) (check_version) Broker version identified as 2.6.0
+  | 2026-12-04 14:12:24,903 INFO [kafka.conn] (MainThread) (check_version) Set configuration api_version=(2, 6, 0) to skip auto check_version requests on startup
+  | 2026-12-04 14:12:24,974 INFO [__main__] (MainThread) (<module>) Topic already exists
+  | 2026-12-04 14:12:26,974 INFO [__main__] (MainThread) (<module>) --producer - Starting...
+  | 2026-12-04 14:12:26,975 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-1 host=10.6.78.54:9092 <connecting> [IPv4 ('10.6.78.54', 9092)]>: con
+  | necting to 10.6.78.54:9092 [('10.6.78.54', 9092) IPv4]
+  | 2026-12-04 14:12:26,975 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-1 broker version
+  | 2026-12-04 14:12:26,978 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-1 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 90
+  | 92)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:26,981 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-1 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)
+  | ]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:26,981 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-1 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)]>:
+  |  Connection complete.
+  | 2026-12-04 14:12:27,083 INFO [kafka.conn] (MainThread) (check_version) Broker version identified as 2.6.0
+  | 2026-12-04 14:12:27,083 INFO [kafka.conn] (MainThread) (check_version) Set configuration api_version=(2, 6, 0) to skip auto check_version requests on startup
+  | 2026-12-04 14:12:27,085 INFO [kafka.conn] (kafka-python-producer-1-network-thread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6
+  | .78.103', 9092)]>: connecting to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:27,086 WARNING [root] (kafka-python-producer-1-network-thread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [I
+  | Pv4 ('10.6.78.103', 9092)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:27,089 INFO [root] (kafka-python-producer-1-network-thread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4
+  |  ('10.6.78.103', 9092)]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:27,089 INFO [kafka.conn] (kafka-python-producer-1-network-thread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('
+  | 10.6.78.103', 9092)]>: Connection complete.
+  | 2026-12-04 14:12:27,089 INFO [kafka.conn] (kafka-python-producer-1-network-thread) (close) <BrokerConnection node_id=bootstrap-1 host=10.6.78.54:9092 <connected> [IPv4 ('
+  | 10.6.78.54', 9092)]>: Closing connection.
+  | 2026-12-04 14:12:28,093 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393546.974486, "_id": "6b
+  | 245d031fd84b6f894943cc199adcd0", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #0"}
+  | 2026-12-04 14:12:28,595 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393548.593522, "_id": "54
+  | 6a2b6188db4d19836b6a6a2f01fd46", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #1"}
+  | 2026-12-04 14:12:29,097 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393549.095496, "_id": "99
+  | cb226050fc4422b824c8f09b71c756", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #2"}
+  | 2026-12-04 14:12:29,598 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393549.597283, "_id": "09
+  | 576653133145c4aab9c8324a0911fd", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #3"}
+  | 2026-12-04 14:12:30,100 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393550.098854, "_id": "a4
+  | 3707b64f58457fac914fa6331edce1", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #4"}
+  | 2026-12-04 14:12:30,602 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393550.60049, "_id": "22d
+  | aea9fe22a4fdc90e186f94028d35b", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #5"}
+  | 2026-12-04 14:12:31,103 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393551.10224, "_id": "a69
+  | c91151d6d42b5b19109bff316176b", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #6"}
+  | 2026-12-04 14:12:31,605 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393551.60384, "_id": "788
+  | 23f6d0a464125bbe2b7c81606680f", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #7"}
+  | 2026-12-04 14:12:32,106 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393552.105495, "_id": "2d
+  | 3c848d3ae542efa83854e21ecfb600", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #8"}
+  | 2026-12-04 14:12:32,608 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393552.607049, "_id": "89
+  | b9b03adcef455eb597d9d3867ba2af", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #9"}
+  | 2026-12-04 14:12:33,108 INFO [__main__] (MainThread) (<module>) No client type args found. Exiting...
+  | 2026-12-04 14:12:33,108 INFO [kafka.producer.kafka] (MainThread) (close) Closing the Kafka producer with 0 secs timeout.
+  | 2026-12-04 14:12:33,109 INFO [kafka.producer.kafka] (MainThread) (close) Proceeding to force close the producer since pending requests could not be completed within timeo
+  | ut 0.
+=== #15 t=936.7 [ubuntu@juju-31f30c-7: ~] dur=40.5s enter ^C
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+    -u relation-8 \
+    -p UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ \
+    -t test-topic \
+    -s "10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092" \
+    --consumer
+  | 2026-12-04 14:12:47,766 INFO [__main__] (MainThread) (<module>) --consumer - Starting...
+  | 2026-12-04 14:12:47,767 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <connecting> [IPv4 ('10.6.78.188', 9092)]>: c
+  | onnecting to 10.6.78.188:9092 [('10.6.78.188', 9092) IPv4]
+  | 2026-12-04 14:12:47,767 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-1 broker version
+  | 2026-12-04 14:12:47,770 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <authenticating> [IPv4 ('10.6.78.188',
+  | 9092)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:47,773 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <authenticating> [IPv4 ('10.6.78.188', 909
+  | 2)]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:47,773 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <authenticating> [IPv4 ('10.6.78.188', 9092)]
+  | >: Connection complete.
+  | 2026-12-04 14:12:47,876 INFO [kafka.conn] (MainThread) (check_version) Broker version identified as 2.6.0
+  | 2026-12-04 14:12:47,876 INFO [kafka.conn] (MainThread) (check_version) Set configuration api_version=(2, 6, 0) to skip auto check_version requests on startup
+  | 2026-12-04 14:12:47,876 INFO [kafka.consumer.subscription_state] (MainThread) (change_subscription) Updating subscribed topics to: ['test-topic']
+  | 2026-12-04 14:12:47,877 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-0 host=10.6.78.54:9092 <connecting> [IPv4 ('10.6.78.54', 9092)]>: con
+  | necting to 10.6.78.54:9092 [('10.6.78.54', 9092) IPv4]
+  | 2026-12-04 14:12:47,878 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-0 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 90
+  | 92)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:47,881 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-0 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)
+  | ]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:47,881 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-0 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)]>:
+  |  Connection complete.
+  | 2026-12-04 14:12:47,984 INFO [kafka.cluster] (MainThread) (add_group_coordinator) Group coordinator for relation-8-1 is BrokerMetadata(nodeId='coordinator-100', host='10.
+  | 6.78.103', port=9092, rack=None)
+  | 2026-12-04 14:12:47,984 INFO [kafka.coordinator] (MainThread) (_handle_group_coordinator_response) Discovered coordinator coordinator-100 for group relation-8-1
+  | 2026-12-04 14:12:47,984 INFO [kafka.coordinator] (MainThread) (_start_heartbeat_thread) Starting new heartbeat thread
+  | 2026-12-04 14:12:47,985 INFO [kafka.coordinator.consumer] (MainThread) (_on_join_prepare) Revoking previously assigned partitions set() for group relation-8-1
+  | 2026-12-04 14:12:47,985 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=coordinator-100 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6.78.103', 9092)]
+  | >: connecting to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:48,086 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=coordinator-100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.10
+  | 3', 9092)]>: Exchanging credentials in the clear
+  | 2026-12-04 14:12:48,089 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=coordinator-100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103',
+  |  9092)]>: Authenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:48,089 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=coordinator-100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 90
+  | 92)]>: Connection complete.
+  | 2026-12-04 14:12:48,089 INFO [kafka.conn] (MainThread) (close) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <connected> [IPv4 ('10.6.78.188', 9092)]>: Clos
+  | ing connection.
+  | 2026-12-04 14:12:48,089 INFO [kafka.conn] (MainThread) (close) <BrokerConnection node_id=bootstrap-0 host=10.6.78.54:9092 <connected> [IPv4 ('10.6.78.54', 9092)]>: Closin
+  | g connection.
+  | 2026-12-04 14:12:48,190 INFO [kafka.coordinator] (MainThread) (_send_join_group_request) (Re-)joining group relation-8-1
+  | 2026-12-04 14:12:48,201 WARNING [kafka.coordinator] (MainThread) (coordinator_dead) Marking the coordinator dead (node coordinator-100) for group relation-8-1: [Error 16]
+  |  NotCoordinatorForGroupError.
+  | 2026-12-04 14:12:48,302 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=101 host=10.6.78.54:9092 <connecting> [IPv4 ('10.6.78.54', 9092)]>: connecting
+  | to 10.6.78.54:9092 [('10.6.78.54', 9092) IPv4]
+  | 2026-12-04 14:12:48,402 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6.78.103', 9092)]>: connectin
+  | g to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:48,403 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=101 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)]>: E
+  | xchanging credentials in the clear
+  | 2026-12-04 14:12:48,405 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=101 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)]>: Auth
+  | enticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:48,405 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=101 host=10.6.78.54:9092 <authenticating> [IPv4 ('10.6.78.54', 9092)]>: Connect
+  | ion complete.
+  | 2026-12-04 14:12:48,506 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>:
+  |  Exchanging credentials in the clear
+  | 2026-12-04 14:12:48,509 INFO [root] (MainThread) (try_authenticate) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>: Au
+  | thenticated as relation-8 via SCRAM-SHA-512
+  | 2026-12-04 14:12:48,509 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=100 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103', 9092)]>: Conne
+  | ction complete.
+  | 2026-12-04 14:12:48,510 INFO [kafka.cluster] (MainThread) (add_group_coordinator) Group coordinator for relation-8-1 is BrokerMetadata(nodeId='coordinator-100', host='10.
+  | 6.78.103', port=9092, rack=None)
+  | 2026-12-04 14:12:48,510 INFO [kafka.coordinator] (MainThread) (_handle_group_coordinator_response) Discovered coordinator coordinator-100 for group relation-8-1
+  | 2026-12-04 14:12:48,510 INFO [kafka.coordinator] (MainThread) (_send_join_group_request) (Re-)joining group relation-8-1
+  | 2026-12-04 14:12:51,524 INFO [kafka.coordinator] (MainThread) (_handle_join_group_response) Elected group leader -- performing partition assignments using range
+  | 2026-12-04 14:12:51,528 INFO [kafka.coordinator] (MainThread) (_handle_join_success) Successfully joined group relation-8-1 with generation 1
+  | 2026-12-04 14:12:51,528 INFO [kafka.consumer.subscription_state] (MainThread) (assign_from_subscribed) Updated partition assignment: [TopicPartition(topic='test-topic', p
+  | artition=0)]
+  | 2026-12-04 14:12:51,528 INFO [kafka.coordinator.consumer] (MainThread) (_on_join_complete) Setting newly assigned partitions {TopicPartition(topic='test-topic', partition
+  | =0)} for group relation-8-1
+  | 2026-12-04 14:12:51,536 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=0, timestamp=1796393547085, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393546.974486, "_id": "6b245d031fd84b6f894943cc199adcd0", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #0"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,544 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=1, timestamp=1796393548593, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393548.593522, "_id": "546a2b6188db4d19836b6a6a2f01fd46", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #1"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,546 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=2, timestamp=1796393549095, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393549.095496, "_id": "99cb226050fc4422b824c8f09b71c756", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #2"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,547 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=3, timestamp=1796393549597, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393549.597283, "_id": "09576653133145c4aab9c8324a0911fd", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #3"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,549 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=4, timestamp=1796393550098, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393550.098854, "_id": "a43707b64f58457fac914fa6331edce1", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #4"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,550 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=5, timestamp=1796393550600, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393550.60049, "_id": "22daea9fe22a4fdc90e186f94028d35b", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #5"}', headers=[], ch
+  | ecksum=None, serialized_key_size=-1, serialized_value_size=140, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,552 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=6, timestamp=1796393551102, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393551.10224, "_id": "a69c91151d6d42b5b19109bff316176b", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #6"}', headers=[], ch
+  | ecksum=None, serialized_key_size=-1, serialized_value_size=140, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,553 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=7, timestamp=1796393551603, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393551.60384, "_id": "78823f6d0a464125bbe2b7c81606680f", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #7"}', headers=[], ch
+  | ecksum=None, serialized_key_size=-1, serialized_value_size=140, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,555 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=8, timestamp=1796393552105, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393552.105495, "_id": "2d3c848d3ae542efa83854e21ecfb600", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #8"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:12:51,556 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0, offset=9, timestamp=1796393552607, timestamp_type=0, key=N
+  | one, value=b'{"timestamp": 1796393552.607049, "_id": "89b9b03adcef455eb597d9d3867ba2af", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #9"}', headers=[], c
+  | hecksum=None, serialized_key_size=-1, serialized_value_size=141, serialized_header_size=-1)
+  | 2026-12-04 14:13:08,559 INFO [__main__] (MainThread) (<module>) --consumer - Starting...
+  | 2026-12-04 14:13:08,559 WARNING [kafka.consumer.subscription_state] (MainThread) (change_subscription) subscription unchanged by change_subscription(['test-topic'])
+  | 2026-12-04 14:13:25,560 INFO [__main__] (MainThread) (<module>) --consumer - Starting...
+  | 2026-12-04 14:13:25,560 WARNING [kafka.consumer.subscription_state] (MainThread) (change_subscription) subscription unchanged by change_subscription(['test-topic'])
+  | ^CTraceback (most recent call last):
+  |   File "<frozen runpy>", line 198, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/lib/charms/kafka/v0/client.py", line 414, in <module>
+  |     for message in client.messages():
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/lib/charms/kafka/v0/client.py", line 244, in messages
+  |     yield from self._consumer_client
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/consumer/group.py", line 1203, in __next__
+  |     return self.next_v2()
+  |            ^^^^^^^^^^^^^^
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/consumer/group.py", line 1211, in next_v2
+  |     return next(self._iterator)
+  |            ^^^^^^^^^^^^^^^^^^^^
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/consumer/group.py", line 1126, in _message_generator_v2
+  |     record_map = self.poll(timeout_ms=timeout_ms, update_offsets=False)
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/consumer/group.py", line 663, in poll
+  |     records = self._poll_once(remaining, max_records, update_offsets=update_offsets)
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/consumer/group.py", line 712, in _poll_once
+  |     self._client.poll(timeout_ms=timeout_ms)
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/client_async.py", line 601, in poll
+  |     self._poll(timeout / 1000)
+  |   File "/var/lib/juju/agents/unit-kafka-test-app-0/charm/venv/lib/python3.12/site-packages/kafka/client_async.py", line 633, in _poll
+  |     ready = self._selector.select(timeout)
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/lib/python3.12/selectors.py", line 468, in select
+  |     fd_event_list = self._selector.poll(timeout, max_ev)
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | KeyboardInterrupt
+  | 2026-12-04 14:13:27,924 INFO [kafka.coordinator] (MainThread) (_close_heartbeat_thread) Stopping heartbeat thread
+=== #16 t=991.5 [ubuntu@juju-31f30c-7: ~] dur=0.0s ctrl-d
+$ 
+  | exit
+  | Connection to 10.6.78.142 closed.
+=== #17 t=997.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju config kafka-test-app topic_name=TOP-PICK role=producer num_messages=20
+=== #18 t=1003.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju integrate kafka-test-app kafka
+=== #19 t=1008.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:34:15Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | kafka-test-app            active      1  kafka-test-app   latest/edge     25  no       Topic TOP-PICK enabled with process producer
+  | kraft            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | 
+  | Unit                Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle   6        10.6.78.21
+  | kafka-test-app/0*   active    idle   7        10.6.78.142                     Topic TOP-PICK enabled with process producer
+  | kafka/0             active    idle   0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/1*            active    idle   1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/2             active    idle   2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kraft/0             active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/1*            active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/2             active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #20 t=2238.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju remove-relation kafka-test-app kafka
+=== #21 t=2247.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju config kafka-test-app topic_name=TOP-PICK role=consumer consumer_group_prefix=cg
+=== #22 t=2267.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju integrate kafka-test-app kafka
+=== #23 t=2283.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:52:57Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | kafka-test-app            active      1  kafka-test-app   latest/edge     25  no       Topic TOP-PICK enabled with process consumer
+  | kraft            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  | 
+  | Unit                Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle   6        10.6.78.21
+  | kafka-test-app/0*   active    idle   7        10.6.78.142                     Topic TOP-PICK enabled with process consumer
+  | kafka/0             active    idle   0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/1*            active    idle   1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kafka/2             active    idle   2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+  | kraft/0             active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/1*            active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+  | kraft/2             active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #24 t=3360.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju remove-application kafka-test-app --destroy-storage --no-prompt
+  | will remove application kafka-test-app
+  | - will remove unit kafka-test-app/0
+=== #25 t=3369.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #26 t=3387.3 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s ctrl-d
+$ 
+  | exit

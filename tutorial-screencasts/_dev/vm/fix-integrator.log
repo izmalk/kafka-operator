@@ -1,0 +1,24 @@
+20:25:36 start: blocked: Integrator not ready to start, check if all relations are setup successfully.
+provided relations option is always enabled in non tabular formats
+20:25:37 relation removed
+ERROR cannot add relation "opensearch-connect-integrator:connect-client kafka-connect:connect-client"
+relation opensearch-connect-integrator:connect-client kafka-connect:connect-client is dying, but not yet removed (already exists): 
+
+Use 'juju status --relations' to view the current relations.
+20:26:08 relation added
+20:26:46 [run 2] waiting for the old relation to be gone
+20:26:47 relation gone
+20:27:07 relation added
+20:27:27 active: Task Status: TaskStatus.UNASSIGNED
+20:27:48 active: Task Status: TaskStatus.UNASSIGNED
+20:28:08 active: Task Status: TaskStatus.UNASSIGNED
+20:28:29 active: Task Status: TaskStatus.UNASSIGNED
+20:28:49 active: Task Status: TaskStatus.UNASSIGNED
+20:29:09 active: Task Status: TaskStatus.UNASSIGNED
+20:29:29 active: Task Status: TaskStatus.UNASSIGNED
+20:29:49 active: Task Status: TaskStatus.UNASSIGNED
+20:30:10 active: Task Status: TaskStatus.UNASSIGNED
+20:30:30 active: Task Status: TaskStatus.UNASSIGNED
+20:30:50 active: Task Status: TaskStatus.UNASSIGNED
+20:31:10 active: Task Status: TaskStatus.RUNNING
+20:31:10 DONE

@@ -1,0 +1,99 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s enter
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Fri Dec  4 11:47:46 GMT 2026
+  | 
+  |   System load:  0.0               Processes:             152
+  |   Usage of /:   4.5% of 47.39GB   Users logged in:       0
+  |   Memory usage: 1%                IPv4 address for eth0: 10.189.154.27
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 23 updates can be applied immediately.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 11:42:21 2026 from 10.189.154.1
+  | To run a command as administrator (user "root"), use "sudo <command>".
+  | See "man sudo_root" for details.
+=== #1 t=12.0 [ubuntu@kafka-tutorial-vm: ~] dur=50.9s enter
+$ lxd init --auto
+  | Installing LXD snap, please be patient.
+=== #2 t=111.5 [ubuntu@kafka-tutorial-vm: ~] dur=1.1s enter
+$ lxc network set lxdbr0 ipv6.address none
+  | To start your first container, try: lxc launch ubuntu:24.04
+  | Or for a virtual machine: lxc launch ubuntu:24.04 --vm
+=== #3 t=189.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.1s enter
+$ lxc list
+  | +------+-------+------+------+------+-----------+
+  | | NAME | STATE | IPV4 | IPV6 | TYPE | SNAPSHOTS |
+  | +------+-------+------+------+------+-----------+
+=== #4 t=196.5 [ubuntu@kafka-tutorial-vm: ~] dur=18.5s enter
+$ sudo snap install juju
+  | juju (3/stable) 3.6.29 from Canonical✓ installed
+=== #5 t=222.1 [ubuntu@kafka-tutorial-vm: ~] dur=4.4s enter
+$ sudo snap install yq jq
+  | jq 1.8.2 from Heinrich Schuchardt (xypron) installed
+  | yq v4.49.2 from Mike Farah (mikefarah) installed
+=== #6 t=281.5 [ubuntu@kafka-tutorial-vm: ~] dur=162.7s enter
+$ juju bootstrap localhost overlord
+  | Since Juju 3 is being run for the first time, it has downloaded the latest public cloud information.
+  | Creating Juju controller "overlord" on localhost/localhost
+  | Looking for packaged Juju agent version 3.6.29 for amd64
+  | Located Juju agent version 3.6.29-ubuntu-amd64 at https://streams.canonical.com/juju/tools/agent/3.6.29/juju-3.6.29-linux-amd64.tgz
+  | To configure your system to better support LXD containers, please see: https://documentation.ubuntu.com/lxd/en/latest/explanation/performance_tuning/
+  | Launching controller instance(s) on localhost/localhost...
+  |  - juju-dd604e-0 (arch=amd64)
+  | Installing Juju agent on bootstrap instance
+  | Waiting for address
+  | Attempting to connect to 10.6.78.129:22
+  | Connected to 10.6.78.129
+  | Running machine configuration script...
+  | Bootstrap agent now started
+  | Contacting Juju controller at 10.6.78.129 to verify accessibility...
+  | 
+  | Bootstrap complete, controller "overlord" is now available
+  | Controller machines are in the "controller" model
+  | 
+  | Now you can run
+  |         juju add-model <model-name>
+  | to create a new model to deploy workloads.
+=== #7 t=459.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.1s enter
+$ lxc list
+  | +---------------+---------+--------------------+------+-----------+-----------+
+  | |     NAME      |  STATE  |        IPV4        | IPV6 |   TYPE    | SNAPSHOTS |
+  | +---------------+---------+--------------------+------+-----------+-----------+
+  | | juju-dd604e-0 | RUNNING | 10.6.78.129 (eth0) |      | CONTAINER | 0         |
+  | +---------------+---------+--------------------+------+-----------+-----------+
+=== #8 t=473.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.3s enter
+$ juju add-model tutorial
+  | Added 'tutorial' model on localhost/localhost with credential 'localhost' for user 'admin'
+=== #9 t=482.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  11:55:43Z
+  | 
+  | Model "admin/tutorial" is empty.
+=== #10 t=488.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #11 t=495.5 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s ctrl-d
+$ 
+  | exit

@@ -1,0 +1,95 @@
+=== #0 ev0-25 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s 
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |    ... (19 rows) ...
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 17:47:36 2026 from 10.189.154.1
+=== #1 ev25-31 t=16.3 [ubuntu@kafka-tutorial-vm: ~] dur=1.7s PASTE
+$ juju deploy self-signed-certificates --config ca-common-name="Tutorial CA"
+  | Deployed "self-signed-certificates" from charm-hub charm "self-signed-certificates", revision 727 in channel 1/stable on ubuntu@24.04/stable
+=== #2 ev31-36 t=334.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate kafka:certificates self-signed-certificates
+=== #3 ev36-42 t=430.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s PASTE
+$ telnet 10.6.78.54 9092
+  | Trying 10.6.78.54...
+  | telnet: Unable to connect to remote host: Connection refused
+=== #4 ev42-48 t=729.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s PASTE
+$ telnet 10.6.78.54 9093
+  | Trying 10.6.78.54...
+  | telnet: Unable to connect to remote host: Connection refused
+=== #5 ev48-53 t=736.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate data-integrator kafka
+=== #6 ev53-80 t=795.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:52:02Z
+  | 
+  | App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+  | data-integrator                    active      1  data-integrator           latest/stable  418  no
+  | kafka                     4.3.0    active      3  kafka                     4/stable       273  no
+  |    ... (16 rows) ...
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 8        started  10.6.78.33   juju-31f30c-8  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #7 ev80-87 t=1031.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s PASTE
+$ telnet 10.6.78.54 9092
+  | Trying 10.6.78.54...
+  | telnet: Unable to connect to remote host: Connection refused
+=== #8 ev87-96 t=1033.9 [ubuntu@kafka-tutorial-vm: ~] dur=13.0s PASTE ^C-out
+$ telnet 10.6.78.54 9093
+  | Trying 10.6.78.54...
+  | Connected to 10.6.78.54.
+  | Escape character is '^]'.
+  | ^CConnection closed by foreign host.
+=== #9 ev96-102 t=1055.5 [ubuntu@kafka-tutorial-vm: ~] dur=1.1s PASTE
+$ juju deploy kafka-test-app --channel edge
+  | Deployed "kafka-test-app" from charm-hub charm "kafka-test-app", revision 25 in channel latest/edge on ubuntu@24.04/stable
+=== #10 ev102-107 t=1061.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate kafka-test-app self-signed-certificates
+=== #11 ev107-112 t=1087.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju config kafka-test-app topic_name=HOT-TOPIC role=producer num_messages=20
+=== #12 ev112-117 t=1157.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate kafka kafka-test-app
+=== #13 ev117-148 t=1164.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:59:05Z
+  | 
+  | App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+  | data-integrator                    active      1  data-integrator           latest/stable  418  no
+  | kafka                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+  |    ... (19 rows) ...
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 8        started  10.6.78.33   juju-31f30c-8  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 9        started  10.6.78.116  juju-31f30c-9  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #14 ev148-153 t=1453.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka:certificates self-signed-certificates
+=== #15 ev153-158 t=1771.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka-test-app kafka
+=== #16 ev158-163 t=1784.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka-test-app self-signed-certificates
+=== #17 ev163-169 t=1798.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-application kafka-test-app --destroy-storage --no-prompt
+  | will remove application kafka-test-app
+  | - will remove unit kafka-test-app/1
+=== #18 ev169-171 t=1808.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s NO-ENTER
+$ 
+logout
+=== #19 ev171-173 t=1992.1 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s NO-ENTER
+$ 
+exit

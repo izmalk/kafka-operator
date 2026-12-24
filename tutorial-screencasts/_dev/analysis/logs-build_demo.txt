@@ -1,0 +1,74 @@
+## 111 -> stage-1.cast: 9 markers, 29.7 s
+  ok  1 (seg #1) lxd init --auto
+  ok  2 (seg #2) lxc network set lxdbr0 ipv6.address none
+  ok  3 (seg #3) lxc list
+  ok  4 (seg #4) sudo snap install juju
+  ok  5 (seg #5) sudo snap install yq jq
+  ok  6 (seg #6) juju bootstrap localhost overlord
+  ok  7 (seg #7) lxc list
+  ok  8 (seg #8) juju add-model tutorial
+  ok  9 (seg #9) juju status
+## 222 -> stage-2.cast: 13 markers, 24.7 s
+  ok  1 (seg #1) juju deploy kafka -n 3 --channel 4/stable --trust --config roles=broker --config profile=…
+  ok  2 (seg #3) juju status
+  ok  3 (seg #4) juju deploy kafka -n 3 --channel 4/stable --trust --config roles=controller,balancer --co…
+  ok  4 (seg #5) juju integrate kafka:peer-cluster-orchestrator kraft:peer-cluster
+  ok  5 (seg #6) juju status  [replaces `watch juju status --color`]
+  ok  6 (seg #7) juju show-secret --reveal cluster.kafka.app
+  ok  7 (seg #8) juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+  ok  8 (seg #9) bootstrap_address=$(juju show-unit kafka/0 | yq '.. | ."public-address"? // ""' | tr -d '…
+  ok  9 (seg #10) export BOOTSTRAP_SERVER="${bootstrap_address}:19093"
+  ok 10 (seg #11) juju ssh kafka/leader sudo -i "ls \$BIN/bin"
+  ok 11 (seg #12) juju ssh kafka/0 sudo -i "charmed-kafka.topics --create --topic test-topic --bootstrap-se…
+  ok 12 (seg #13) juju ssh kafka/0 sudo -i "charmed-kafka.topics --list --bootstrap-server $BOOTSTRAP_SERVE…
+  ok 13 (seg #14) juju ssh kafka/0 sudo -i "charmed-kafka.topics --delete --topic test-topic --bootstrap-se…
+## 333 -> stage-3.cast: 21 markers, 40.8 s
+  ok  1 (seg #1) juju deploy data-integrator --config topic-name=test-topic --config extra-user-roles=prod…
+  ok  2 (seg #2) juju integrate data-integrator kafka
+  ok  3 (seg #3) juju status  [wait check (`watch juju status --color`)]
+  ok  4 (seg #4) juju run data-integrator/leader get-credentials
+  ok  5 (seg #5) juju deploy kafka-test-app --channel edge
+  ok  6 (seg #8) juju status  [wait check (test app active/idle)]
+  ok  7 (seg #9) juju ssh kafka-test-app/0 /bin/bash
+  ok  8 (seg #10) CHARM_DIR=/var/lib/juju/agents/unit-kafka-test-app-0/charm
+  ok  9 (seg #11) export PYTHONPATH="$CHARM_DIR/lib"
+  ok 10 (seg #12) $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client --help
+  ok 11 (seg #14) $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client -u relation-8 -p UFaIZP3izjM9PBH4YdF…  [real credentials]
+  ok 12 (seg #15) $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client -u relation-8 -p UFaIZP3izjM9PBH4YdF…  [real credentials]
+  ok 13 (seg #16) exit  [Ctrl+D shown as `exit`]
+  ok 14 (seg #17) juju config kafka-test-app topic_name=TOP-PICK role=producer num_messages=20
+  ok 15 (seg #18) juju integrate kafka-test-app kafka
+  ok 16 (seg #19) juju status
+  ok 17 (seg #20) juju remove-relation kafka-test-app kafka
+  ok 18 (seg #21) juju config kafka-test-app topic_name=TOP-PICK role=consumer consumer_group_prefix=cg
+  ok 19 (seg #22) juju integrate kafka-test-app kafka
+  ok 20 (seg #23) juju status
+  ok 21 (seg #24) juju remove-application kafka-test-app --destroy-storage --no-prompt
+## 444 -> stage-4.cast: 9 markers, 15.5 s
+  ok  1 (seg #1) juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+  ok  2 (seg #2) juju add-secret internal-kafka-users operator=mynewpassword
+  ok  3 (seg #3) juju grant-secret internal-kafka-users kafka
+  ok  4 (seg #6) juju config kafka system-users=secret:nfhn945sv7fntt7e6470  [EDITED: secret ID]
+  ok  5 (seg #7) juju run data-integrator/leader get-credentials
+  ok  6 (seg #9) juju remove-relation kafka data-integrator
+  ok  7 (seg #11) juju integrate kafka data-integrator  [retry after 'dying' error]
+  ok  8 (seg #12) juju run data-integrator/leader get-credentials
+  ok  9 (seg #13) juju remove-relation kafka data-integrator
+## 555 -> stage-5.cast: 17 markers, 25.5 s
+  ok  1 (seg #1) juju deploy self-signed-certificates --config ca-common-name="Tutorial CA"
+  ok  2 (seg #2) juju integrate kafka:certificates self-signed-certificates
+  ok  3 (seg #3) telnet 10.6.78.54 9092
+  ok  4 (seg #4) telnet 10.6.78.54 9093
+  ok  5 (seg #5) juju integrate data-integrator kafka
+  ok  6 (seg #6) juju status
+  ok  7 (seg #7) telnet 10.6.78.54 9092
+  ok  8 (seg #8) telnet 10.6.78.54 9093
+  ok  9 (seg #9) juju deploy kafka-test-app --channel edge
+  ok 10 (seg #10) juju integrate kafka-test-app self-signed-certificates
+  ok 11 (seg #11) juju config kafka-test-app topic_name=HOT-TOPIC role=producer num_messages=20
+  ok 12 (seg #12) juju integrate kafka kafka-test-app
+  ok 13 (seg #13) juju status
+  ok 14 (seg #14) juju remove-relation kafka:certificates self-signed-certificates
+  ok 15 (seg #15) juju remove-relation kafka-test-app kafka
+  ok 16 (seg #16) juju remove-relation kafka-test-app self-signed-certificates
+  ok 17 (seg #17) juju remove-application kafka-test-app --destroy-storage --no-prompt

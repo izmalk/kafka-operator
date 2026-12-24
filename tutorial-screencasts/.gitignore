@@ -1,0 +1,4 @@
+# The session log includes personal notes and is kept out of the public fork.
+# To publish it anyway: git add -f session/*.zip
+session/*.zip
+__pycache__/

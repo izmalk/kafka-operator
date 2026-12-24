@@ -1,0 +1,892 @@
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  19:23:40Z
+
+App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+data-integrator                    active      1  data-integrator           latest/stable  418  no
+kafka                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+kraft                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+self-signed-certificates           active      1  self-signed-certificates  1/stable       727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*           active    idle   6        10.6.78.21
+kafka/0                      active    idle   0        10.6.78.103     9092,19093/tcp  machine system settings are not optimal - see logs for info
+kafka/1                      active    idle   1        10.6.78.54      9092,19093/tcp  machine system settings are not optimal - see logs for info
+kafka/2*                     active    idle   2        10.6.78.188     9092,19093/tcp  machine system settings are not optimal - see logs for info
+kraft/0                      active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/1*                     active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/2                      active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+self-signed-certificates/0*  active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id        Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ sudo tee -a /etc/sysctl.conf > /dev/null <<EOT
+vm.max_map_count=262144
+vm.swappiness=0
+net.ipv4.tcp_retries2=5
+fs.file-max=1048576
+EOT
+ubuntu@kafka-tutorial-vm:~$ sudo sysctl -p
+vm.max_map_count = 262144
+vm.swappiness = 0
+net.ipv4.tcp_retries2 = 5
+fs.file-max = 1048576
+ubuntu@kafka-tutorial-vm:~$ cat <<EOF > $HOME/cloudinit-userdata.yaml
+cloudinit-userdata: |
+  postruncmd:
+    - [ 'sh', '-c', 'echo vm.max_map_count=262144 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo vm.swappiness=0 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo net.ipv4.tcp_retries2=5 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo fs.file-max=1048576 >> /etc/sysctl.conf' ]
+    - [ 'sysctl', '-p' ]
+EOF
+ubuntu@kafka-tutorial-vm:~$ juju model-config --file=$HOME/cloudinit-userdata.yaml
+ubuntu@kafka-tutorial-vm:~$ juju deploy kafka-connect --channel edge
+juju deploy postgresql --channel 14/stable
+juju deploy opensearch --channel 2/stable --config profile=testing
+Deployed "kafka-connect" from charm-hub charm "kafka-connect", revision 60 in channel 4/edge on ubuntu@24.04/stable
+Deployed "postgresql" from charm-hub charm "postgresql", revision 1217 in channel 14/stable on ubuntu@22.04/stable
+Deployed "opensearch" from charm-hub charm "opensearch", revision 435 in channel 2/stable on ubuntu@24.04/stable
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  19:37:49Z
+
+App                       Version  Status   Scale  Charm                     Channel         Rev  Exposed  Message
+data-integrator                    active       1  data-integrator           latest/stable   418  no
+kafka                     4.3.0    active       3  kafka                     4/stable        273  no
+kafka-connect                      blocked      1  kafka-connect             4/edge           60  no       application needs Kafka client relation
+kraft                     4.3.0    active       3  kafka                     4/stable        273  no
+opensearch                         blocked      1  opensearch                2/stable        435  no       Missing TLS relation with this cluster.
+postgresql                14.24    active       1  postgresql                14/stable      1217  no
+self-signed-certificates           active       1  self-signed-certificates  1/stable        727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*           active    idle   6        10.6.78.21
+kafka-connect/0*             blocked   idle   10       10.6.78.222                     application needs Kafka client relation
+kafka/0                      active    idle   0        10.6.78.103     9092,19093/tcp
+kafka/1                      active    idle   1        10.6.78.54      9092,19093/tcp
+kafka/2*                     active    idle   2        10.6.78.188     9092,19093/tcp
+kraft/0                      active    idle   3        10.6.78.221     9098/tcp
+kraft/1*                     active    idle   4        10.6.78.163     9098/tcp
+kraft/2                      active    idle   5        10.6.78.40      9098/tcp
+opensearch/0*                blocked   idle   12       10.6.78.34                      Missing TLS relation with this cluster.
+postgresql/0*                active    idle   11       10.6.78.10      5432/tcp        Primary
+self-signed-certificates/0*  active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id         Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0   ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1   ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2   ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3   ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4   ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5   ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6   ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8   ubuntu@24.04  kafka-tutorial-vm  Running
+10       started  10.6.78.222  juju-31f30c-10  ubuntu@24.04  kafka-tutorial-vm  Running
+11       started  10.6.78.10   juju-31f30c-11  ubuntu@22.04  kafka-tutorial-vm  Running
+12       started  10.6.78.34   juju-31f30c-12  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ juju integrate opensearch:certificates self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka kafka-connect
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka-connect self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:02:07Z
+
+App                       Version  Status  Scale  Charm                     Channel         Rev  Exposed  Message
+data-integrator                    active      1  data-integrator           latest/stable   418  no
+kafka                     4.3.0    active      3  kafka                     4/stable        273  no
+kafka-connect                      active      1  kafka-connect             4/edge           60  no
+kraft                     4.3.0    active      3  kafka                     4/stable        273  no
+opensearch                         active      1  opensearch                2/stable        435  no
+postgresql                14.24    active      1  postgresql                14/stable      1217  no
+self-signed-certificates           active      1  self-signed-certificates  1/stable        727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*           active    idle   6        10.6.78.21
+kafka-connect/0*             active    idle   10       10.6.78.222     8083/tcp
+kafka/0                      active    idle   0        10.6.78.103     9092,19093/tcp
+kafka/1                      active    idle   1        10.6.78.54      9092,19093/tcp
+kafka/2*                     active    idle   2        10.6.78.188     9092,19093/tcp
+kraft/0                      active    idle   3        10.6.78.221     9098/tcp
+kraft/1*                     active    idle   4        10.6.78.163     9098/tcp
+kraft/2                      active    idle   5        10.6.78.40      9098/tcp
+opensearch/0*                active    idle   12       10.6.78.34      9200/tcp
+postgresql/0*                active    idle   11       10.6.78.10      5432/tcp        Primary
+self-signed-certificates/0*  active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id         Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0   ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1   ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2   ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3   ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4   ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5   ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6   ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8   ubuntu@24.04  kafka-tutorial-vm  Running
+10       started  10.6.78.222  juju-31f30c-10  ubuntu@24.04  kafka-tutorial-vm  Running
+11       started  10.6.78.10   juju-31f30c-11  ubuntu@22.04  kafka-tutorial-vm  Running
+12       started  10.6.78.34   juju-31f30c-12  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ cat <<EOF > ~/populate.sql
+CREATE TABLE posts (
+  id serial not null primary key,
+  content text not null,
+  likes int default null,
+  created_at timestamp with time zone not null default now()
+);
+
+INSERT INTO posts (content, likes)
+VALUES
+  (
+    'Charmed Apache Kafka is an open-source operator that makes it easier to manage Apache Kafka, with built-in support for enterprise features.',
+    150
+  ),
+  (
+    'Apache Kafka is a free, open-source software project by the Apache Software Foundation. Users can find out more at the Apache Kafka project page.',
+    200
+  ),
+  (
+    'Charmed Apache Kafka is built on top of Juju and reliably simplifies the deployment, scaling, design, and management of Apache Kafka in production',
+    100
+  ),
+  (
+    'Charmed Apache Kafka is a solution designed and developed to help ops teams and administrators automate Apache Kafka operations from Day 0 to Day 2, across multiple
+cloud environments and platforms.',
+    1000
+  ),
+  (
+    'Charmed Apache Kafka is developed and supported by Canonical, as part of its commitment to provide open-source, self-driving solutions, seamlessly integrated using t
+he Operator Framework Juju. Please refer to Charmhub, for more charmed operators that can be integrated by Juju.',
+    60
+  );
+EOF
+ubuntu@kafka-tutorial-vm:~$ juju scp ~/populate.sql postgresql/0:/home/ubuntu/populate.sql
+ubuntu@kafka-tutorial-vm:~$ juju run postgresql/leader get-password
+Running operation 11 with 1 task
+  - task 12 on unit-postgresql-0
+
+Waiting for task 12...
+password: Byxo9Os7sfLnnSKM
+
+ubuntu@kafka-tutorial-vm:~$ juju ssh postgresql/leader
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Fri Dec  4 20:07:43 UTC 2026
+
+  System load:  0.75               Processes:             50
+  Usage of /:   65.1% of 47.39GB   Users logged in:       0
+  Memory usage: 1%                 IPv4 address for eth0: 10.6.78.10
+  Swap usage:   0%
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+New release '24.04.5 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+*** System restart required ***
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@juju-31f30c-11:~$ psql --host $(hostname -i) --username operator --password --dbname postgres \
+    -c "CREATE DATABASE tutorial"
+Password:
+CREATE DATABASE
+ubuntu@juju-31f30c-11:~$ cat populate.sql | \
+    psql --host $(hostname -i) --username operator --password --dbname tutorial
+Password:
+CREATE TABLE
+INSERT 0 5
+ubuntu@juju-31f30c-11:~$ psql --host $(hostname -i) --username operator --password --dbname tutorial \
+    -c 'SELECT COUNT(*) FROM posts'
+Password:
+ count
+-------
+     5
+(1 row)
+
+ubuntu@juju-31f30c-11:~$ exit
+logout
+Connection to 10.6.78.10 closed.
+ubuntu@kafka-tutorial-vm:~$ juju deploy postgresql-connect-integrator \
+    --channel edge \
+    --config mode=source \
+    --config db_name=tutorial \
+    --config topic_prefix=etl_
+Deployed "postgresql-connect-integrator" from charm-hub charm "postgresql-connect-integrator", revision 18 in channel latest/edge on ubuntu@24.04/stable
+ubuntu@kafka-tutorial-vm:~$ juju integrate postgresql-connect-integrator postgresql
+ubuntu@kafka-tutorial-vm:~$ juju integrate postgresql-connect-integrator kafka-connect
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:28:58Z
+
+App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+data-integrator                         active      1  data-integrator                latest/stable   418  no
+kafka                          4.3.0    active      3  kafka                          4/stable        273  no
+kafka-connect                           active      1  kafka-connect                  4/edge           60  no
+kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+opensearch                              active      1  opensearch                     2/stable        435  no
+postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      18  no       Task Status: TaskStatus.RUNNING
+self-signed-certificates                active      1  self-signed-certificates       1/stable        727  no
+
+Unit                              Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*                active    idle   6        10.6.78.21
+kafka-connect/0*                  active    idle   10       10.6.78.222     8083/tcp
+kafka/0                           active    idle   0        10.6.78.103     9092,19093/tcp
+kafka/1                           active    idle   1        10.6.78.54      9092,19093/tcp
+kafka/2*                          active    idle   2        10.6.78.188     9092,19093/tcp
+kraft/0                           active    idle   3        10.6.78.221     9098/tcp
+kraft/1*                          active    idle   4        10.6.78.163     9098/tcp
+kraft/2                           active    idle   5        10.6.78.40      9098/tcp
+opensearch/0*                     active    idle   12       10.6.78.34      9200/tcp
+postgresql-connect-integrator/0*  active    idle   13       10.6.78.123     8080/tcp        Task Status: TaskStatus.RUNNING
+postgresql/0*                     active    idle   11       10.6.78.10      5432/tcp        Primary
+self-signed-certificates/0*       active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id         Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0   ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1   ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2   ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3   ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4   ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5   ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6   ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8   ubuntu@24.04  kafka-tutorial-vm  Running
+10       started  10.6.78.222  juju-31f30c-10  ubuntu@24.04  kafka-tutorial-vm  Running
+11       started  10.6.78.10   juju-31f30c-11  ubuntu@22.04  kafka-tutorial-vm  Running
+12       started  10.6.78.34   juju-31f30c-12  ubuntu@24.04  kafka-tutorial-vm  Running
+13       started  10.6.78.123  juju-31f30c-13  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ juju deploy opensearch-connect-integrator \
+    --channel edge \
+    --config mode=sink \
+    --config topics="etl_posts"
+Deployed "opensearch-connect-integrator" from charm-hub charm "opensearch-connect-integrator", revision 18 in channel latest/edge on ubuntu@24.04/stable
+ubuntu@kafka-tutorial-vm:~$ juju integrate opensearch-connect-integrator opensearch
+ubuntu@kafka-tutorial-vm:~$ juju integrate opensearch-connect-integrator kafka-connect
+ubuntu@kafka-tutorial-vm:~$ juju run opensearch/leader get-password
+Running operation 50 with 1 task
+  - task 51 on unit-opensearch-0
+
+Waiting for task 51...
+ca-chain: |-
+  -----BEGIN CERTIFICATE-----
+  MIIDWjCCAkKgAwIBAgIUXCxiZGkRgL61KdNUV8DT1ZN0GO4wDQYJKoZIhvcNAQEL
+  BQAwRTEUMBIGA1UEAwwLVHV0b3JpYWwgQ0ExLTArBgNVBC0MJGFkZjc2YTNhLTNl
+  MjItNDMzZi04MTM2LTRlZDI4YmYyOWZlYTAeFw0yNjExMjMxOTU5MzVaFw0yNzEx
+  MjMxOTU5MzVaMEUxFDASBgNVBAMMC1R1dG9yaWFsIENBMS0wKwYDVQQtDCRhZGY3
+  NmEzYS0zZTIyLTQzM2YtODEzNi00ZWQyOGJmMjlmZWEwggEiMA0GCSqGSIb3DQEB
+  AQUAA4IBDwAwggEKAoIBAQCEw5HTHwPbbS2pin7/Tpl3gfy5vptNjuHK50zzecA6
+  2leFPWynrDwrBqH1xWMGQzEgcYa1eFRV8XHqe3nbA3cmHZv+FolA1KX40/QrL2+w
+  EMZIfy6p82jTSUy9o280+zb2/jdnhehgVVFWBncsBD4LPckWkOJcSI5DkwTPKo5Q
+  hpqXa46k54fO029dSDsRyzdm7CJWGp00UCsv01fcylUMZq6Sw4e+gXXCiIE5+FA0
+  bhHgyfa38ohwxrNO3Gtk/ryneB+FjKU7NM7pJTii2iaAH8CPETroYfg/IPShoCft
+  +sp85ArEs8RfJmgCgoYWl6qD0rqSpXJ5/bEnATdJp+XxAgMBAAGjQjBAMB0GA1Ud
+  DgQWBBTRfaWu6xBZr+AGwrpc7lPQ+TMfjjAPBgNVHRMBAf8EBTADAQH/MA4GA1Ud
+  DwEB/wQEAwICpDANBgkqhkiG9w0BAQsFAAOCAQEARPilmcbFzgC0YEYC769Z239U
+  Ge3iku8D//YFZSIl74UqnNvxr9IsvU/KFrTojnoPmj/9XgJLrm9+l/Wa3jcUbCOJ
+  PNfaTrvjJQLUy+jTWmRCGdZpmiMb+wOf3eMwCDah5wCITMQuUcHAbXA82Frg1d85
+  cXzaIGIJh/vHu4Y6OdAjoToeXlXXTO5md7OWVl+cIMmn+hgMboqS62QDXibaslI4
+  r0kWJ9fFdANA6/REgHofdPb65C4N/1y9QerVqwf0yXuvIITMGbVFcOTnEMNxGVv7
+  cH83JzDbiP8MC9/1K48YXEuQHqN0TOOUtvQzht1iHHQ9esDDhEb8/dD80hvSDQ==
+  -----END CERTIFICATE-----
+  -----BEGIN CERTIFICATE-----
+  MIIDXzCCAkegAwIBAgIUYUCIRUcqCgCfIHmZ7kGsFXYoom0wDQYJKoZIhvcNAQEL
+  BQAwRTEUMBIGA1UEAwwLVHV0b3JpYWwgQ0ExLTArBgNVBC0MJGFkZjc2YTNhLTNl
+  MjItNDMzZi04MTM2LTRlZDI4YmYyOWZlYTAeFw0yNjExMjMyMDQwMTlaFw0yNzAy
+  MjEyMDQwMTlaMCoxDjAMBgNVBAMMBWFkbWluMRgwFgYDVQQKDA9vcGVuc2VhcmNo
+  LXBtdGIwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDIKzhyNWeqKVjx
+  C2QCDYfi+fldHNgcYIUUBrkYjNRPQixQl1Uc9wSpvpAAnvSSDK0iQPzhYuPEoImg
+  cJLpJP42hZPJ6ymEjkzPrn8HDeH5MF07jM8MCa7wMmc9ShNTaQUJHKTTPHrDt5gX
+  bwwbqyAoUphn9PVvT0XfHTImhz52EZhXC9FEgj60crLOJhM01R63pnYxeS6Hd9VL
+  d7KTkVWikd/HYAkI764fqQm/uQSWeklMDwcJcjgVJtEPssv43/1PJ9fHpTBZo3ax
+  0m8qkqdrcnpNz6IPhXLtk5B7J2hlfJi7jQj6BWqJGCRdqqUteufIC1XNH459FbRQ
+  g7vO0zpHAgMBAAGjYjBgMB8GA1UdIwQYMBaAFNF9pa7rEFmv4AbCulzuU9D5Mx+O
+  MB0GA1UdDgQWBBThwzK69AYRxbcq4wkTTu2yz5e2azAMBgNVHRMBAf8EAjAAMBAG
+  A1UdEQQJMAeIBSoDBAUFMA0GCSqGSIb3DQEBCwUAA4IBAQB1ElWmv2N3jd1+5812
+  QcbO4hNcboCHcBFxu5yklHhIyIEaBkmNGZ5Z4EAEQjZT5XuMM+7bILKfIOPCrsgV
+  0BMxshnfj2VJ3WAuMZe3cdAxnKt/1swQYpQwPupuKVx+WNgORZA/c3H6HUkAPTVY
+  67Px3zQEWe75DXzbvEF7s29lQapmZ5r45pL4Vq40DEvAE4HnBvYDwhwq7zQnDW3d
+  MNsWtyFwqLKuWQp0Y9Ih5K8eEJptptIzrCsG1dNpJoK/oO8hW7N/xuKHCZ1vviiW
+  2KgcM+4UWDfPTHBz5bECFrxjJFdphSWSiVSAOVRsSsXLSxq1dNJg7/X3GHCafh7K
+  r7ac
+  -----END CERTIFICATE-----
+password: z1MgTGSTLdksqPDe5VdROg4ll9l4AfHD
+username: admin
+
+ubuntu@kafka-tutorial-vm:~$ OPENSEARCH_IP=$(juju ssh opensearch/0 'hostname -i' | tr -d '\r\n')
+Connection to 10.6.78.34 closed.
+ubuntu@kafka-tutorial-vm:~$ curl -u admin:z1MgTGSTLdksqPDe5VdROg4ll9l4AfHD -k -sS "https://${OPENSEARCH_IP}:9200/etl_posts/_search?pretty=true"
+{
+  "took" : 70,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 5,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+0",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 1,
+            "content" : "Charmed Apache Kafka is an open-source operator that makes it easier to manage Apache Kafka, with built-in support for enterprise features.",
+            "likes" : 150
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+1",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 2,
+            "content" : "Apache Kafka is a free, open-source software project by the Apache Software Foundation. Users can find out more at the Apache Kafka project page.
+",
+            "likes" : 200
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+2",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 3,
+            "content" : "Charmed Apache Kafka is built on top of Juju and reliably simplifies the deployment, scaling, design, and management of Apache Kafka in productio
+n",
+            "likes" : 100
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+3",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 4,
+            "content" : "Charmed Apache Kafka is a solution designed and developed to help ops teams and administrators automate Apache Kafka operations from Day 0 to Day
+ 2, across multiple cloud environments and platforms.",
+            "likes" : 1000
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+4",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 5,
+            "content" : "Charmed Apache Kafka is developed and supported by Canonical, as part of its commitment to provide open-source, self-driving solutions, seamlessl
+y integrated using the Operator Framework Juju. Please refer to Charmhub, for more charmed operators that can be integrated by Juju.",
+            "likes" : 60
+          }
+        }
+      }
+    ]
+  }
+}
+ubuntu@kafka-tutorial-vm:~$ juju run postgresql/leader get-password
+Running operation 11 with 1 task
+  - task 12 on unit-postgresql-0
+
+Waiting for task 12...
+password: Byxo9Os7sfLnnSKM
+
+ubuntu@kafka-tutorial-vm:~$ juju ssh postgresql/leader
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Fri Dec  4 20:07:43 UTC 2026
+
+  System load:  0.75               Processes:             50
+  Usage of /:   65.1% of 47.39GB   Users logged in:       0
+  Memory usage: 1%                 IPv4 address for eth0: 10.6.78.10
+  Swap usage:   0%
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+New release '24.04.5 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+*** System restart required ***
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@juju-31f30c-11:~$ psql --host $(hostname -i) --username operator --password --dbname tutorial -c \
+    "INSERT INTO posts (content, likes) VALUES ('my new post', 1)"
+Password:
+INSERT 0 1
+ubuntu@juju-31f30c-11:~$ exit
+logout
+Connection to 10.6.78.10 closed.
+ubuntu@kafka-tutorial-vm:~$ curl -u admin:z1MgTGSTLdksqPDe5VdROg4ll9l4AfHD -k -sS "https://${OPENSEARCH_IP}:9200/etl_posts/_search?pretty=true"
+{
+  "took" : 293,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 6,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+0",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 1,
+            "content" : "Charmed Apache Kafka is an open-source operator that makes it easier to manage Apache Kafka, with built-in support for enterprise features.",
+            "likes" : 150
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+1",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 2,
+            "content" : "Apache Kafka is a free, open-source software project by the Apache Software Foundation. Users can find out more at the Apache Kafka project page.
+",
+            "likes" : 200
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+2",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 3,
+            "content" : "Charmed Apache Kafka is built on top of Juju and reliably simplifies the deployment, scaling, design, and management of Apache Kafka in productio
+n",
+            "likes" : 100
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+3",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 4,
+            "content" : "Charmed Apache Kafka is a solution designed and developed to help ops teams and administrators automate Apache Kafka operations from Day 0 to Day
+ 2, across multiple cloud environments and platforms.",
+            "likes" : 1000
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+8+4",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795467005049,
+            "id" : 5,
+            "content" : "Charmed Apache Kafka is developed and supported by Canonical, as part of its commitment to provide open-source, self-driving solutions, seamlessl
+y integrated using the Operator Framework Juju. Please refer to Charmhub, for more charmed operators that can be integrated by Juju.",
+            "likes" : 60
+          }
+        }
+      },
+      {
+        "_index" : "etl_posts",
+        "_id" : "etl_posts+6+0",
+        "_score" : 1.0,
+        "_source" : {
+          "schema" : {
+            "name" : "posts",
+            "optional" : false,
+            "type" : "struct",
+            "fields" : [
+              {
+                "field" : "id",
+                "optional" : false,
+                "type" : "int32"
+              },
+              {
+                "field" : "content",
+                "optional" : false,
+                "type" : "string"
+              },
+              {
+                "field" : "likes",
+                "optional" : true,
+                "type" : "int32"
+              },
+              {
+                "field" : "created_at",
+                "name" : "org.apache.kafka.connect.data.Timestamp",
+                "optional" : false,
+                "type" : "int64",
+                "version" : 1
+              }
+            ]
+          },
+          "payload" : {
+            "created_at" : 1795473289425,
+            "id" : 6,
+            "content" : "my new post",
+            "likes" : 1
+          }
+        }
+      }
+    ]
+  }
+}
+ubuntu@kafka-tutorial-vm:~$
+ubuntu@kafka-tutorial-vm:~$
+ubuntu@kafka-tutorial-vm:~$
+ubuntu@kafka-tutorial-vm:~$

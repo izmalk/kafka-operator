@@ -1,0 +1,8 @@
+57e40d143186d2270cbf8b614ebd155b  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-1.cast
+1e463739bff10eb3210a0100ce801847  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-2.cast
+106e0c50042b791053424f7d53e44c1e  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-3.cast
+0dc40427dc1328c2ecf0c5929a052abc  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-4.cast
+5929ada1d8132573e3051ae724ad41c3  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-5.cast
+544293002660353895ea180c680500a7  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-6.cast
+3643edf3cb9baf10709189324822ced0  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-7.cast
+5df27863b36a6ee3cd9cc7d217ebf424  /home/vladimir.izmalkov@canonical.com/Downloads/Kafka-tutorial-screencast/2/demo/stage-8.cast

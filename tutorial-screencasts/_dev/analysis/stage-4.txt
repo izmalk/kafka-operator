@@ -1,0 +1,50 @@
+ubuntu@kafka-tutorial-vm:~$ juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+hSjpYzVS9KQH7pmv3D0paGjU6sqWgqIr
+ubuntu@kafka-tutorial-vm:~$ juju add-secret internal-kafka-users operator=mynewpassword
+secret:nfhn945sv7fntt7e6470
+ubuntu@kafka-tutorial-vm:~$ juju grant-secret internal-kafka-users kafka
+ubuntu@kafka-tutorial-vm:~$ juju config kafka system-users=secret:nfhn945sv7fntt7e6470
+ubuntu@kafka-tutorial-vm:~$ juju run data-integrator/leader get-credentials
+Running operation 5 with 1 task
+  - task 6 on unit-data-integrator-0
+
+Waiting for task 6...
+kafka:
+  consumer-group-prefix: relation-8-
+  data: '{"resource": "test-topic", "salt": "7CWnNMVPhi3kFgzH", "extra-user-roles":
+    "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+    "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  password: UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ
+  resource: test-topic
+  salt: gJqsyKKCKnDSP4ZV
+  tls: disabled
+  topic: test-topic
+  username: relation-8
+  version: v0
+ok: "True"
+
+ubuntu@kafka-tutorial-vm:~$ juju remove-relation kafka data-integrator
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka data-integrator
+ubuntu@kafka-tutorial-vm:~$ juju run data-integrator/leader get-credentials
+Running operation 9 with 1 task
+  - task 10 on unit-data-integrator-0
+
+Waiting for task 10...
+kafka:
+  consumer-group-prefix: relation-12-
+  data: '{"resource": "test-topic", "salt": "vXI7Xdh89OkjRgOK", "extra-user-roles":
+    "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+    "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  password: WLQGuTT5YV8AGcnvZZFyk0eztKMI6ldg
+  resource: test-topic
+  salt: CuGiW1lKACJaZYDB
+  tls: disabled
+  topic: test-topic
+  username: relation-12
+  version: v0
+ok: "True"
+
+ubuntu@kafka-tutorial-vm:~$ juju remove-relation kafka data-integrator
+ubuntu@kafka-tutorial-vm:~$

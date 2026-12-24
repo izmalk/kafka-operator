@@ -1,0 +1,81 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/111] dur=0.4s enter
+$ multipass shell kafka-tutorial
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-147-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Tue Nov 24 02:13:42 GMT 2026
+  | 
+  |   System load:  4.12               Processes:             535
+  |   Usage of /:   48.0% of 47.39GB   Users logged in:       1
+  |   Memory usage: 27%                IPv4 address for eth0: 10.189.154.134
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 68 updates can be applied immediately.
+  | 39 of these updates are standard security updates.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Tue Nov 24 02:11:24 2026 from 10.189.154.1
+=== #1 t=18.8 [ubuntu@kafka-tutorial: ~] dur=17.9s enter
+$ juju destroy-model tutorial --destroy-storage --force --no-prompt
+  | Destroying model
+  | Waiting for model to be removed, 8 machine(s), 3 application(s), 7 filesystems(s)........
+  | Waiting for model to be removed, 8 machine(s), 3 application(s), 5 filesystems(s)...
+  | Waiting for model to be removed, 8 machine(s)........
+  | Waiting for model to be removed, 3 machine(s)...
+  | Model destroyed.
+=== #2 t=42.8 [ubuntu@kafka-tutorial: ~] dur=0.5s enter
+$ juju status
+  | ERROR model overlord:admin/tutorial not found
+=== #3 t=54.3 [ubuntu@kafka-tutorial: ~] dur=0.1s enter
+$ juju controllers
+  | Use --refresh option with this command to see the latest information.
+  | 
+  | Controller  Model     User   Access     Cloud/Region         Models  Nodes    HA  Version
+  | overlord*   tutorial  admin  superuser  localhost/localhost       1      1  none  3.6.29
+=== #4 t=69.3 [ubuntu@kafka-tutorial: ~] dur=9.0s enter
+$ juju destroy-controller overlord
+  | WARNING This command will destroy the "overlord" controller and all its resources
+  | 
+  | 
+  | To continue, enter the name of the controller to be unregistered: overlord
+  | Destroying controller
+  | Waiting for model resources to be reclaimed
+  | All models reclaimed, cleaning up controller machines
+=== #5 t=82.9 [ubuntu@kafka-tutorial: ~] dur=3.6s enter
+$ sudo snap remove juju --purge
+  | juju removed
+=== #6 t=102.4 [ubuntu@kafka-tutorial: ~] dur=0.4s enter
+$ lxc list
+  | +------+-------+------+------+------+-----------+
+  | | NAME | STATE | IPV4 | IPV6 | TYPE | SNAPSHOTS |
+  | +------+-------+------+------+------+-----------+
+=== #7 t=108.3 [ubuntu@kafka-tutorial: ~] dur=0.1s enter EDITED
+$ sudo snap remove lxd --purge^[[D
+  | error: unknown flag `purg'
+=== #8 t=117.7 [ubuntu@kafka-tutorial: ~] dur=5.0s enter EDITED
+$ sudo snap remove lxd --purge
+  | 2026-11-24T02:15:25Z INFO Waiting for "snap.lxd.daemon.service" to stop.
+  | lxd removed
+=== #9 t=125.8 [ubuntu@kafka-tutorial: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #10 t=132.7 [vladimir@Defcontress-U-24: ~/rec/111] dur=0.0s ctrl-d
+$ 
+  | exit

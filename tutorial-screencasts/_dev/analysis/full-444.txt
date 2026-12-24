@@ -1,0 +1,143 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s enter
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Fri Dec  4 17:47:36 GMT 2026
+  | 
+  |   System load:  0.39               Processes:             477
+  |   Usage of /:   41.5% of 47.39GB   Users logged in:       1
+  |   Memory usage: 59%                IPv4 address for eth0: 10.189.154.27
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 23 updates can be applied immediately.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 15:03:00 2026 from 10.189.154.1
+=== #1 t=13.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.5s enter
+$ juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+  | hSjpYzVS9KQH7pmv3D0paGjU6sqWgqIr
+=== #2 t=30.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju add-secret internal-kafka-users operator=mynewpassword
+  | secret:nfhn945sv7fntt7e6470
+=== #3 t=39.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju grant-secret internal-kafka-users kafka
+=== #4 t=60.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju config kafka system-users=d5nc29hlshbc45lnf07g
+=== #5 t=105.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju run data-integrator/leader get-credentials
+  | Running operation 3 with 1 task
+  |   - task 4 on unit-data-integrator-0
+  | 
+  | Waiting for task 4...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |   data: '{"resource": "test-topic", "salt": "7CWnNMVPhi3kFgzH", "extra-user-roles":
+  |     "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+  |     "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  |   endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  |   password: UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ
+  |   resource: test-topic
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #6 t=145.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju config kafka system-users=secret:d5nc29hlshbc45lnf07g
+=== #7 t=237.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju run data-integrator/leader get-credentials
+  | Running operation 5 with 1 task
+  |   - task 6 on unit-data-integrator-0
+  | 
+  | Waiting for task 6...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |   data: '{"resource": "test-topic", "salt": "7CWnNMVPhi3kFgzH", "extra-user-roles":
+  |     "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+  |     "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  |   endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  |   password: UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ
+  |   resource: test-topic
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #8 t=704.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju run data-integrator/leader get-credentials
+  | Running operation 7 with 1 task
+  |   - task 8 on unit-data-integrator-0
+  | 
+  | Waiting for task 8...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |   data: '{"resource": "test-topic", "salt": "7CWnNMVPhi3kFgzH", "extra-user-roles":
+  |     "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+  |     "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  |   endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  |   password: UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ
+  |   resource: test-topic
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #9 t=2015.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju remove-relation kafka data-integrator
+=== #10 t=2026.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju integrate kafka data-integrator
+  | ERROR cannot add relation "data-integrator:kafka kafka:kafka-client"
+  | relation data-integrator:kafka kafka:kafka-client is dying, but not yet removed (already exists):
+  | 
+  | Use 'juju status --relations' to view the current relations.
+=== #11 t=2045.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju integrate kafka data-integrator
+=== #12 t=2099.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s enter
+$ juju run data-integrator/leader get-credentials
+  | Running operation 9 with 1 task
+  |   - task 10 on unit-data-integrator-0
+  | 
+  | Waiting for task 10...
+  | kafka:
+  |   consumer-group-prefix: relation-12-
+  |   data: '{"resource": "test-topic", "salt": "vXI7Xdh89OkjRgOK", "extra-user-roles":
+  |     "producer,consumer", "provided-secrets": ["mtls-cert"], "requested-secrets": ["username",
+  |     "password", "tls", "tls-ca", "uris", "read-only-uris", "entity-name", "entity-password"]}'
+  |   endpoints: 10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092
+  |   password: WLQGuTT5YV8AGcnvZZFyk0eztKMI6ldg
+  |   resource: test-topic
+  |   salt: CuGiW1lKACJaZYDB
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-12
+  |   version: v0
+  | ok: "True"
+=== #13 t=2317.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju remove-relation kafka data-integrator
+=== #14 t=2338.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #15 t=2343.7 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s ctrl-d
+$ 
+  | exit

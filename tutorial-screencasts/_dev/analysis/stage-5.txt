@@ -1,0 +1,91 @@
+ubuntu@kafka-tutorial-vm:~$ juju deploy self-signed-certificates --config ca-common-name="Tutorial CA"
+Deployed "self-signed-certificates" from charm-hub charm "self-signed-certificates", revision 727 in channel 1/stable on ubuntu@24.04/stable
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka:certificates self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ telnet 10.6.78.54 9092
+Trying 10.6.78.54...
+telnet: Unable to connect to remote host: Connection refused
+ubuntu@kafka-tutorial-vm:~$ telnet 10.6.78.54 9093
+Trying 10.6.78.54...
+telnet: Unable to connect to remote host: Connection refused
+ubuntu@kafka-tutorial-vm:~$ juju integrate data-integrator kafka
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:52:02Z
+
+App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+data-integrator                    active      1  data-integrator           latest/stable  418  no
+kafka                     4.3.0    active      3  kafka                     4/stable       273  no
+kraft                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+self-signed-certificates           active      1  self-signed-certificates  1/stable       727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*           active    idle   6        10.6.78.21
+kafka/0                      active    idle   0        10.6.78.103     9093,19093/tcp
+kafka/1*                     active    idle   1        10.6.78.54      9093,19093/tcp
+kafka/2                      active    idle   2        10.6.78.188     9093,19093/tcp
+kraft/0                      active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/1*                     active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/2                      active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+self-signed-certificates/0*  active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id        Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ telnet 10.6.78.54 9092
+Trying 10.6.78.54...
+telnet: Unable to connect to remote host: Connection refused
+ubuntu@kafka-tutorial-vm:~$ telnet 10.6.78.54 9093
+Trying 10.6.78.54...
+Connected to 10.6.78.54.
+Escape character is '^]'.
+^CConnection closed by foreign host.
+ubuntu@kafka-tutorial-vm:~$ juju deploy kafka-test-app --channel edge
+Deployed "kafka-test-app" from charm-hub charm "kafka-test-app", revision 25 in channel latest/edge on ubuntu@24.04/stable
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka-test-app self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ juju config kafka-test-app topic_name=HOT-TOPIC role=producer num_messages=20
+ubuntu@kafka-tutorial-vm:~$ juju integrate kafka kafka-test-app
+ubuntu@kafka-tutorial-vm:~$ juju status
+Model     Controller  Cloud/Region         Version  SLA          Timestamp
+tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:59:05Z
+
+App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+data-integrator                    active      1  data-integrator           latest/stable  418  no
+kafka                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+kafka-test-app                     active      1  kafka-test-app            latest/edge     25  no       Topic HOT-TOPIC enabled with process producer
+kraft                     4.3.0    active      3  kafka                     4/stable       273  no       machine system settings are not optimal - see logs for info
+self-signed-certificates           active      1  self-signed-certificates  1/stable       727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports           Message
+data-integrator/0*           active    idle   6        10.6.78.21
+kafka-test-app/1*            active    idle   9        10.6.78.116                     Topic HOT-TOPIC enabled with process producer
+kafka/0                      active    idle   0        10.6.78.103     9093,19093/tcp
+kafka/1*                     active    idle   1        10.6.78.54      9093,19093/tcp  machine system settings are not optimal - see logs for info
+kafka/2                      active    idle   2        10.6.78.188     9093,19093/tcp
+kraft/0                      active    idle   3        10.6.78.221     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/1*                     active    idle   4        10.6.78.163     9098/tcp        machine system settings are not optimal - see logs for info
+kraft/2                      active    idle   5        10.6.78.40      9098/tcp        machine system settings are not optimal - see logs for info
+self-signed-certificates/0*  active    idle   8        10.6.78.33
+
+Machine  State    Address      Inst id        Base          AZ                 Message
+0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+8        started  10.6.78.33   juju-31f30c-8  ubuntu@24.04  kafka-tutorial-vm  Running
+9        started  10.6.78.116  juju-31f30c-9  ubuntu@24.04  kafka-tutorial-vm  Running
+ubuntu@kafka-tutorial-vm:~$ juju remove-relation kafka:certificates self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ juju remove-relation kafka-test-app kafka
+ubuntu@kafka-tutorial-vm:~$ juju remove-relation kafka-test-app self-signed-certificates
+ubuntu@kafka-tutorial-vm:~$ juju remove-application kafka-test-app --destroy-storage --no-prompt
+will remove application kafka-test-app
+- will remove unit kafka-test-app/1
+ubuntu@kafka-tutorial-vm:~$

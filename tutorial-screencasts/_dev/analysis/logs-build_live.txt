@@ -1,0 +1,17 @@
+## stage-7.cast: 9 steps, 14 markers, 19.6 s
+  ok  1 #2   juju config kraft roles
+  ok  2 #3   juju add-unit kafka
+  ok  3 #4   juju status  [inline: replaces `watch juju status --color`; kafka/3 active/idle]
+  ok  4 #5   juju ssh kafka/leader sudo -i charmed-kafka.log-dirs --describe --bootstrap-server 1…  [68 partitions on broker 103]
+  ok  5 #6   juju remove-unit kafka/3 --no-prompt
+  ok  6 #8   juju status  [inline `juju status`: kafka/3 gone, kraft leader waiting]
+  ok  7 #9   juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --under-replicated-par…  [no partitions listed]
+  ok  8 #10  juju run kraft/leader rebalance mode=full --wait=10m  [dry run: nothing to move, 100.0 -> 100.0]
+  ok  9 #11  juju run kraft/leader rebalance mode=full dryrun=false --wait=10m
+## stage-8.cast: 6 steps, 11 markers, 26.2 s
+  ok  1 #1   juju destroy-model tutorial --destroy-storage --force --no-prompt
+  ok  2 #2   juju controllers
+  ok  3 #3   juju destroy-controller overlord  [interactive prompt]
+  ok  4 #4   sudo snap remove juju --purge
+  ok  5 #5   lxc list  [no containers left, so `lxc delete` is not run]
+  ok  6 #6   sudo snap remove lxd --purge

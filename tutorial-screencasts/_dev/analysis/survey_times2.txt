@@ -1,0 +1,60 @@
+== stage 1
+   [9. juju status] 1x '11:55:43Z' .. '11:55:43Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  11:55:43Z
+== stage 2
+   [2. juju status] 1x '12:49:25Z' .. '12:49:25Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  12:49:25Z
+   [5. juju status] 1x '13:03:53Z' .. '13:03:53Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  13:03:53Z
+   [6. juju show-secret --reveal cluster.kafka.app] 2x '2026-12-04T12:20:38Z' .. '2026-12-04T12:20:38Z'
+        e.g. created: 2026-12-04T12:20:38Z
+== stage 3
+   [3. juju status] 1x '14:08:11Z' .. '14:08:11Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:08:11Z
+   [6. juju status] 1x '14:10:30Z' .. '14:10:30Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:10:30Z
+   [11. $CHARM_DIR/venv/bin/python -m charms.kafka.v0.] 46x '2026-12-04 14:12:24,586' .. '2026-12-04 14:12:33,109'
+        e.g. 2026-12-04 14:12:24,586 INFO [__main__] (MainThread) (<module>) Creating new topic - test-topic
+   [11. $CHARM_DIR/venv/bin/python -m charms.kafka.v0.] 10x '1796393546' .. '1796393552'  (12-04 14:12:26 .. 12-04 14:12:32 UTC)
+        e.g. 2026-12-04 14:12:28,093 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, 
+   [12. $CHARM_DIR/venv/bin/python -m charms.kafka.v0.] 55x '2026-12-04 14:12:47,766' .. '2026-12-04 14:13:27,924'
+        e.g. 2026-12-04 14:12:47,766 INFO [__main__] (MainThread) (<module>) --consumer - Starting...
+   [12. $CHARM_DIR/venv/bin/python -m charms.kafka.v0.] 20x '1796393547085' .. '1796393552'  (12-04 14:12:27 .. 12-04 14:12:32 UTC)
+        e.g. 2026-12-04 14:12:51,536 INFO [__main__] (MainThread) (<module>) ConsumerRecord(topic='test-topic', partition=0
+   [16. juju status] 1x '14:34:15Z' .. '14:34:15Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:34:15Z
+   [20. juju status] 1x '14:52:57Z' .. '14:52:57Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:52:57Z
+== stage 4
+== stage 5
+   [6. juju status] 1x '18:52:02Z' .. '18:52:02Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:52:02Z
+   [13. juju status] 1x '18:59:05Z' .. '18:59:05Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  18:59:05Z
+== stage 6
+   [1. juju status] 1x '19:23:40Z' .. '19:23:40Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  19:23:40Z
+   [7. juju status] 1x '19:37:49Z' .. '19:37:49Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  19:37:49Z
+   [11. juju status] 1x '20:02:07Z' .. '20:02:07Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:02:07Z
+   [15. juju ssh postgresql/leader] 2x 'Fri Dec  4' .. '20:07:43'
+        e.g. System information as of Fri Dec  4 20:07:43 UTC 2026
+   [23. juju status] 1x '20:28:58Z' .. '20:28:58Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:28:58Z
+   [27. juju status] 1x '20:39:33Z' .. '20:39:33Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:39:33Z
+   [30. … paused at hits.total.value = 5] 5x '1795467005049' .. '1795467005049'  (11-23 20:50:05 .. 11-23 20:50:05 UTC)
+        e.g. "created_at" : 1795467005049,
+   [32. juju ssh postgresql/leader] 2x 'Fri Dec  4' .. '20:07:43'
+        e.g. System information as of Fri Dec  4 20:07:43 UTC 2026
+   [35. … paused at hits.total.value = 6] 6x '1795467005049' .. '1795473289425'  (11-23 20:50:05 .. 11-23 22:34:49 UTC)
+        e.g. "created_at" : 1795467005049,
+== stage 7
+   [3. juju status] 1x '20:40:08Z' .. '20:40:08Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:40:08Z
+   [6. juju status] 1x '20:56:19Z' .. '20:56:19Z'
+        e.g. tutorial  overlord    localhost/localhost  3.6.29   unsupported  20:56:19Z
+== stage 8
+   [6. sudo snap remove lxd --purge] 1x '2026-12-24T21:09:13Z' .. '2026-12-24T21:09:13Z'
+        e.g. Stop snap "lxd" services                                                                                      

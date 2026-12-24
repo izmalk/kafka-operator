@@ -1,0 +1,210 @@
+=== #0 ev0-25 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s 
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |    ... (19 rows) ...
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 12:16:43 2026 from 10.189.154.1
+=== #1 ev25-31 t=10.9 [ubuntu@kafka-tutorial-vm: ~] dur=3.4s PASTE
+$ juju deploy data-integrator --config topic-name=test-topic --config extra-user-roles=producer,consumer
+  | Deployed "data-integrator" from charm-hub charm "data-integrator", revision 418 in channel latest/stable on ubuntu@24.04/stable
+=== #2 ev31-36 t=59.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate data-integrator kafka
+=== #3 ev36-58 t=115.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:08:11Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  |    ... (13 rows) ...
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #4 ev58-64 t=675.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s PASTE
+$ juju run data-integrator/leader get-credentials
+  | Running operation 1 with 1 task
+  |   - task 2 on unit-data-integrator-0
+  | 
+  | Waiting for task 2...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |    ... (6 rows) ...
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #5 ev64-70 t=703.5 [ubuntu@kafka-tutorial-vm: ~] dur=1.2s PASTE
+$ juju deploy kafka-test-app --channel edge
+  | Deployed "kafka-test-app" from charm-hub charm "kafka-test-app", revision 25 in channel latest/edge on ubuntu@24.04/stable
+=== #6 ev70-105 t=724.9 [ubuntu@kafka-tutorial-vm: ~] dur=27.2s PASTE ^C-out
+$ juju ssh kafka-test-app/0 /bin/bash
+  | ^C
+  | ubuntu@kafka-tutorial-vm:~$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:09:39Z
+  | 
+  | App              Version  Status   Scale  Charm            Channel        Rev  Exposed  Message
+  |    ... (18 rows) ...
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        pending  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #7 ev105-122 t=762.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:10:30Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  |    ... (17 rows) ...
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #8 ev122-127 t=813.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s 
+$ juju ssh kafka-test-app/0 /bin/bash
+  | To run a command as administrator (user "root"), use "sudo <command>".
+  | See "man sudo_root" for details.
+=== #9 ev127-129 t=817.8 [ubuntu@juju-31f30c-7: ~] dur=0.0s PASTE NO-ENTER
+$ CHARM_DIR=/var/lib/juju/agents/unit-kafka-test-app-0/charm
+=== #10 ev129-132 t=833.7 [ubuntu@juju-31f30c-7: ~] dur=0.0s PASTE
+$ export PYTHONPATH="$CHARM_DIR/lib"
+=== #11 ev132-137 t=840.4 [ubuntu@juju-31f30c-7: ~] dur=0.4s PASTE
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client --help
+  | usage: client.py [-h] [-t TOPIC] [-u USERNAME] [-p PASSWORD] [-c CONSUMER_GROUP_PREFIX] [-s SERVERS] [-x SECURITY_PROTOCOL] [-n NUM_MESSAGES] [-r REPLICATION_FACTOR]
+  |                  [--num-partitions NUM_PARTITIONS] [--producer] [--consumer] [--cafile-path CAFILE_PATH] [--certfile-path CERTFILE_PATH] [--keyfile-path KEYFILE_PATH]
+  |                  [--mongo-uri MONGO_URI] [--origin ORIGIN]
+  | 
+  | Handler for running a Kafka client
+  | 
+  |    ... (21 rows) ...
+  |   --consumer
+  |   --cafile-path CAFILE_PATH
+  |   --certfile-path CERTFILE_PATH
+  |   --keyfile-path KEYFILE_PATH
+  |   --mongo-uri MONGO_URI
+  |   --origin ORIGIN
+=== #12 ev137-144 t=848.5 [ubuntu@juju-31f30c-7: ~] dur=0.0s PASTE
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+  -u <username> \
+  -p <password> \
+  -t test-topic \
+  -s "<endpoints>" \
+  -n 10 \
+  -r 3 \
+  --num-partitions 1 \
+  --producer
+  | bash: username: No such file or directory
+=== #13 ev144-183 t=870.0 [ubuntu@juju-31f30c-7: ~] dur=8.9s PASTE
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+  -u relation-8 \
+  -p UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ \
+  -t test-topic \
+  -s "10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092" \
+  -n 10 \
+  -r 3 \
+  --num-partitions 1 \
+  --producer
+  | 2026-12-04 14:12:24,586 INFO [__main__] (MainThread) (<module>) Creating new topic - test-topic
+  | 2026-12-04 14:12:24,587 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <connecting> [IPv4 ('10.6.78.103', 9092)]>: c
+  | onnecting to 10.6.78.103:9092 [('10.6.78.103', 9092) IPv4]
+  | 2026-12-04 14:12:24,587 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-2 broker version
+  | 2026-12-04 14:12:24,590 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-2 host=10.6.78.103:9092 <authenticating> [IPv4 ('10.6.78.103',
+  | 9092)]>: Exchanging credentials in the clear
+  |    ... (63 rows) ...
+  | 2026-12-04 14:12:32,608 INFO [__main__] (MainThread) (produce_message) Message published to topic=test-topic, message content: {"timestamp": 1796393552.607049, "_id": "89
+  | b9b03adcef455eb597d9d3867ba2af", "origin": "juju-31f30c-7 (10.6.78.142)", "content": "Message #9"}
+  | 2026-12-04 14:12:33,108 INFO [__main__] (MainThread) (<module>) No client type args found. Exiting...
+  | 2026-12-04 14:12:33,108 INFO [kafka.producer.kafka] (MainThread) (close) Closing the Kafka producer with 0 secs timeout.
+  | 2026-12-04 14:12:33,109 INFO [kafka.producer.kafka] (MainThread) (close) Proceeding to force close the producer since pending requests could not be completed within timeo
+  | ut 0.
+=== #14 ev183-247 t=936.7 [ubuntu@juju-31f30c-7: ~] dur=46.8s PASTE ^C-out
+$ $CHARM_DIR/venv/bin/python -m charms.kafka.v0.client \
+  -u relation-8 \
+  -p UFaIZP3izjM9PBH4YdFzaCIc11ls2sjZ \
+  -t test-topic \
+  -s "10.6.78.103:9092,10.6.78.188:9092,10.6.78.54:9092" \
+  --consumer
+  | 2026-12-04 14:12:47,766 INFO [__main__] (MainThread) (<module>) --consumer - Starting...
+  | 2026-12-04 14:12:47,767 INFO [kafka.conn] (MainThread) (connect) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <connecting> [IPv4 ('10.6.78.188', 9092)]>: c
+  | onnecting to 10.6.78.188:9092 [('10.6.78.188', 9092) IPv4]
+  | 2026-12-04 14:12:47,767 INFO [kafka.conn] (MainThread) (check_version) Probing node bootstrap-1 broker version
+  | 2026-12-04 14:12:47,770 WARNING [root] (MainThread) (try_authenticate) <BrokerConnection node_id=bootstrap-1 host=10.6.78.188:9092 <authenticating> [IPv4 ('10.6.78.188',
+  | 9092)]>: Exchanging credentials in the clear
+  |    ... (124 rows) ...
+  | KeyboardInterrupt
+  | 2026-12-04 14:13:27,924 INFO [kafka.coordinator] (MainThread) (_close_heartbeat_thread) Stopping heartbeat thread
+  | 
+  | ubuntu@juju-31f30c-7:~$
+  | exit
+  | Connection to 10.6.78.142 closed.
+=== #15 ev247-252 t=997.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju config kafka-test-app topic_name=TOP-PICK role=producer num_messages=20
+=== #16 ev252-257 t=1003.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate kafka-test-app kafka
+=== #17 ev257-287 t=1008.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:34:15Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  |    ... (16 rows) ...
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #18 ev287-292 t=2238.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka-test-app kafka
+=== #19 ev292-297 t=2247.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju config kafka-test-app topic_name=TOP-PICK role=consumer consumer_group_prefix=cg
+=== #20 ev297-302 t=2267.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju integrate kafka-test-app kafka
+=== #21 ev302-334 t=2283.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  14:52:57Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      3  kafka            4/stable       273  no       machine system settings are not optimal - see logs for info
+  |    ... (16 rows) ...
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 6        started  10.6.78.21   juju-31f30c-6  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 7        started  10.6.78.142  juju-31f30c-7  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #22 ev334-340 t=3360.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-application kafka-test-app --destroy-storage --no-prompt
+  | will remove application kafka-test-app
+  | - will remove unit kafka-test-app/0
+=== #23 ev340-343 t=3369.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s NO-ENTER
+$ 
+logout
+=== #24 ev343-345 t=3387.3 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s NO-ENTER
+$ 
+exit

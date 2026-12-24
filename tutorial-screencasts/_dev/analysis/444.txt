@@ -1,0 +1,104 @@
+=== #0 ev0-24 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s 
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |    ... (19 rows) ...
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 15:03:00 2026 from 10.189.154.1
+=== #1 ev24-30 t=13.9 [ubuntu@kafka-tutorial-vm: ~] dur=0.5s PASTE
+$ juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+  | hSjpYzVS9KQH7pmv3D0paGjU6sqWgqIr
+=== #2 ev30-36 t=30.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju add-secret internal-kafka-users operator=mynewpassword
+  | secret:nfhn945sv7fntt7e6470
+=== #3 ev36-41 t=39.7 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju grant-secret internal-kafka-users kafka
+=== #4 ev41-46 t=60.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju config kafka system-users=d5nc29hlshbc45lnf07g
+=== #5 ev46-54 t=105.8 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s PASTE
+$ juju run data-integrator/leader get-credentials
+  | Running operation 3 with 1 task
+  |   - task 4 on unit-data-integrator-0
+  | 
+  | Waiting for task 4...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |    ... (6 rows) ...
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #6 ev54-59 t=145.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju config kafka system-users=secret:d5nc29hlshbc45lnf07g
+=== #7 ev59-66 t=237.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s 
+$ juju run data-integrator/leader get-credentials
+  | Running operation 5 with 1 task
+  |   - task 6 on unit-data-integrator-0
+  | 
+  | Waiting for task 6...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |    ... (6 rows) ...
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #8 ev66-100 t=704.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s PASTE
+$ juju run data-integrator/leader get-credentials
+  | Running operation 7 with 1 task
+  |   - task 8 on unit-data-integrator-0
+  | 
+  | Waiting for task 8...
+  | kafka:
+  |   consumer-group-prefix: relation-8-
+  |    ... (6 rows) ...
+  |   salt: gJqsyKKCKnDSP4ZV
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-8
+  |   version: v0
+  | ok: "True"
+=== #9 ev100-105 t=2015.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka data-integrator
+=== #10 ev105-115 t=2026.8 [ubuntu@kafka-tutorial-vm: ~] dur=53.9s PASTE
+$ juju integrate kafka data-integrator
+  | ERROR cannot add relation "data-integrator:kafka kafka:kafka-client"
+  | relation data-integrator:kafka kafka:kafka-client is dying, but not yet removed (already exists):
+  | 
+  | Use 'juju status --relations' to view the current relations.
+  | ubuntu@kafka-tutorial-vm:~$ juju integrate kafka data-integrator
+=== #11 ev115-124 t=2099.4 [ubuntu@kafka-tutorial-vm: ~] dur=0.8s PASTE
+$ juju run data-integrator/leader get-credentials
+  | Running operation 9 with 1 task
+  |   - task 10 on unit-data-integrator-0
+  | 
+  | Waiting for task 10...
+  | kafka:
+  |   consumer-group-prefix: relation-12-
+  |    ... (6 rows) ...
+  |   salt: CuGiW1lKACJaZYDB
+  |   tls: disabled
+  |   topic: test-topic
+  |   username: relation-12
+  |   version: v0
+  | ok: "True"
+=== #12 ev124-129 t=2317.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju remove-relation kafka data-integrator
+=== #13 ev129-131 t=2338.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s NO-ENTER
+$ 
+logout
+=== #14 ev131-133 t=2343.7 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s NO-ENTER
+$ 
+exit

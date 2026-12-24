@@ -1,0 +1,213 @@
+lxd init --auto
+lxc network set lxdbr0 ipv6.address none
+lxc list
+sudo snap install juju
+sudo snap install yq jq
+juju bootstrap localhost overlord
+lxc list
+juju add-model tutorial
+juju status
+juju deploy kafka -n 3 --channel 4/stable --trust --config roles=broker --config profile=testing
+juju status
+juju deploy kafka -n 3 --channel 4/stable --trust --config roles=controller,balancer --config profile=testing kraft
+juju integrate kafka:peer-cluster-orchestrator kraft:peer-cluster
+juju status
+juju show-secret --reveal cluster.kafka.app
+juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+bootstrap_address=$(juju show-unit kafka/0 | yq '.. | ."public-address"? // ""' | tr -d '"' | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+export BOOTSTRAP_SERVER="${bootstrap_address}:19093"
+juju ssh kafka/leader sudo -i "ls \$BIN/bin"
+juju ssh kafka/0 sudo -i     "charmed-kafka.topics \
+        --create \
+        --topic test-topic \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+juju ssh kafka/0 sudo -i     "charmed-kafka.topics \
+        --list \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+juju ssh kafka/0 sudo -i     "charmed-kafka.topics \
+        --delete \
+        --topic test-topic \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+juju ssh kafka/0 sudo -i     "charmed-kafka.topics \
+        --list \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+watch juju status --color
+juju deploy data-integrator --config topic-name=test-topic --config extra-user-roles=producer,consumer
+juju integrate data-integrator kafka
+juju status
+juju run data-integrator/leader get-credentials
+juju deploy kafka-test-app --channel edge
+juju ssh kafka-test-app/0 /bin/bash
+juju status
+juju ssh kafka-test-app/0 /bin/bash
+juju config kafka-test-app topic_name=TOP-PICK role=producer num_messages=20
+juju integrate kafka-test-app kafka
+juju status
+juju remove-relation kafka-test-app kafka
+juju config kafka-test-app topic_name=TOP-PICK role=consumer consumer_group_prefix=cg
+juju integrate kafka-test-app kafka
+juju status
+juju remove-application kafka-test-app --destroy-storage --no-prompt
+juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+juju add-secret internal-kafka-users operator=mynewpassword
+juju grant-secret internal-kafka-users kafka
+juju config kafka system-users=d5nc29hlshbc45lnf07g
+juju run data-integrator/leader get-credentials
+juju config kafka system-users=secret:d5nc29hlshbc45lnf07g
+juju run data-integrator/leader get-credentials
+juju remove-relation kafka data-integrator
+juju integrate kafka data-integrator
+juju run data-integrator/leader get-credentials
+juju remove-relation kafka data-integrator
+watch juju status --color
+juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+watch juju status --color
+juju debug-log
+watch juju status --color
+juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+juju show-secret --reveal cluster.kafka.app
+juju debug-log --replay --no-tail
+juju status
+juju debug-log --replay
+juju status
+lsb_release -sd
+lxd version
+juju show-secret --reveal cluster.kafka.app
+juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+watch juju status --color
+juju deploy self-signed-certificates --config ca-common-name="Tutorial CA"
+juju integrate kafka:certificates self-signed-certificates
+telnet 10.6.78.54 9092
+telnet 10.6.78.54 9093
+juju integrate data-integrator kafka
+juju status
+telnet 10.6.78.54 9092
+telnet 10.6.78.54 9093
+juju deploy kafka-test-app --channel edge
+juju integrate kafka-test-app self-signed-certificates
+juju config kafka-test-app topic_name=HOT-TOPIC role=producer num_messages=20
+juju integrate kafka kafka-test-app
+juju status
+juju remove-relation kafka:certificates self-signed-certificates
+juju remove-relation kafka-test-app kafka
+juju remove-relation kafka-test-app self-signed-certificates
+juju remove-application kafka-test-app --destroy-storage --no-prompt
+juju status
+sudo tee -a /etc/sysctl.conf > /dev/null <<EOT
+vm.max_map_count=262144
+vm.swappiness=0
+net.ipv4.tcp_retries2=5
+fs.file-max=1048576
+EOT
+
+sudo sysctl -p
+cat <<EOF > $HOME/cloudinit-userdata.yaml
+cloudinit-userdata: |
+  postruncmd:
+    - [ 'sh', '-c', 'echo vm.max_map_count=262144 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo vm.swappiness=0 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo net.ipv4.tcp_retries2=5 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo fs.file-max=1048576 >> /etc/sysctl.conf' ]
+    - [ 'sysctl', '-p' ]
+EOF
+
+juju model-config --file=$HOME/cloudinit-userdata.yaml
+juju deploy kafka-connect --channel edge
+juju deploy postgresql --channel 14/stable
+juju deploy opensearch --channel 2/stable --config profile=testing
+juju status
+juju integrate opensearch self-signed-certificates
+juju integrate opensearch:certificates self-signed-certificates:certificates
+juju integrate kafka kafka-connect
+juju integrate kafka-connect self-signed-certificates
+juju status
+cat <<EOF > ~/populate.sql
+CREATE TABLE posts (
+  id serial not null primary key,
+  content text not null,
+  likes int default null,
+  created_at timestamp with time zone not null default now()
+);
+
+INSERT INTO posts (content, likes) 
+VALUES 
+  (
+    'Charmed Apache Kafka is an open-source operator that makes it easier to manage Apache Kafka, with built-in support for enterprise features.', 
+    150
+  ), 
+  (
+    'Apache Kafka is a free, open-source software project by the Apache Software Foundation. Users can find out more at the Apache Kafka project page.', 
+    200
+  ), 
+  (
+    'Charmed Apache Kafka is built on top of Juju and reliably simplifies the deployment, scaling, design, and management of Apache Kafka in production', 
+    100
+  ), 
+  (
+    'Charmed Apache Kafka is a solution designed and developed to help ops teams and administrators automate Apache Kafka operations from Day 0 to Day 2, across multiple cloud environments and platforms.', 
+    1000
+  ), 
+  (
+    'Charmed Apache Kafka is developed and supported by Canonical, as part of its commitment to provide open-source, self-driving solutions, seamlessly integrated using the Operator Framework Juju. Please refer to Charmhub, for more charmed operators that can be integrated by Juju.', 
+    60
+  );
+EOF
+
+juju scp ~/populate.sql postgresql/0:/home/ubuntu/populate.sql
+juju run postgresql/leader get-password
+juju ssh postgresql/leader
+juju deploy postgresql-connect-integrator     --channel edge     --config mode=source     --config db_name=tutorial     --config topic_prefix=etl_
+juju integrate postgresql-connect-integrator postgresql
+juju integrate postgresql-connect-integrator kafka-connect
+juju status
+juju deploy opensearch-connect-integrator     --channel edge     --config mode=sink     --config topics="etl_posts"
+juju integrate opensearch-connect-integrator opensearch
+juju integrate opensearch-connect-integrator kafka-connect
+watch juju status --color
+juju status
+juju debug-log
+juju status
+juju debug-log
+juju status
+juju debug-log
+juju status
+watch juju status --color
+juju status
+juju debug-log
+juju status
+juju debug-log
+juju status
+juju status --relations
+juju debug-log
+juju status --relations
+watch juju status --color
+juju debug-log
+watch juju status --color
+juju debug-log
+juju status --relations
+watch juju status --color
+juju status
+watch juju status --color
+juju status
+juju config kraft roles
+juju add-unit kafka
+juju status
+juju ssh kafka/leader sudo -i charmed-kafka.log-dirs --describe   --bootstrap-server 10.6.78.103:19093   --command-config '$CONF/client.properties'   2>/dev/null   | sed -n '/^{/p'   | jq '.brokers[] | select(.broker == 103)'
+juju remove-unit kafka/3 --no-prompt
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --under-replicated-partitions   --bootstrap-server 10.6.78.103:19093   --command-config '$CONF/client.properties'
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --unavailable-partitions   --bootstrap-server 10.6.78.103:19093   --command-config '$CONF/client.properties'
+juju status
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --under-replicated-partitions   --bootstrap-server 10.6.78.103:19093   --command-config '$CONF/client.properties'
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --unavailable-partitions   --bootstrap-server 10.6.78.103:19093   --command-config '$CONF/client.properties'
+juju run kraft/leader rebalance mode=full --wait=10m
+juju run kraft/leader rebalance mode=full dryrun=false --wait=10m
+juju destroy-model tutorial --destroy-storage --force --no-prompt
+juju controllers
+juju destroy-controller overlord
+sudo snap remove juju --purge
+lxc list
+sudo snap remove lxd --purge

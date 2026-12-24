@@ -1,0 +1,101 @@
+tut-7 #25 partitions on broker 103: 0 [] ...
+tut-7 #22: IPs ['10-60-185-128', '10-60-185-143', '10-60-185-178', '10-60-185-62', '10.60.185.128', '10.60.185.143', '10.60.185.178', '10.60.185.62']
+    ^[[A count: 11, ESC count: 12
+    summary: [('status', 'FIXED'), ('numreplicamovements', '"41"'), ('ondemandbalancednessscoreafter', '"100.0"'), ('ondemandbalancednessscorebefore', '"0.0"'), ('status', 'OVER_PROVISIONED')]
+tut-7 #27: IPs ['10-60-185-128', '10-60-185-143', '10-60-185-178', '10-60-185-62', '10.60.185.128', '10.60.185.143', '10.60.185.178', '10.60.185.62']
+    ^[[A count: 0, ESC count: 12
+    summary: [('status', 'NO-ACTION'), ('numreplicamovements', '"0"'), ('ondemandbalancednessscoreafter', '"100.0"'), ('ondemandbalancednessscorebefore', '"100.0"'), ('status', 'OVER_PROVISIONED')]
+tut-7 #28: IPs ['10-60-185-128', '10-60-185-143', '10-60-185-178', '10-60-185-62', '10.60.185.128', '10.60.185.143', '10.60.185.178', '10.60.185.62']
+    ^[[A count: 0, ESC count: 12
+    summary: [('status', 'NO-ACTION'), ('numreplicamovements', '"0"'), ('ondemandbalancednessscoreafter', '"100.0"'), ('ondemandbalancednessscorebefore', '"100.0"'), ('status', 'OVER_PROVISIONED')]
+--- tut-7 #6 kind=enter input='\x1b[7mjuju add-unit kafka\x1b[27m\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08juju add-unit kafka\x08\x1b[C'
+    out 0 chars, 0 events, t_enter=4270.018166, t_next=4270.511902
+    head: ''
+--- tut-7 #8 kind=enter input='\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07juju status'
+    out 5974 chars, 31 events, t_enter=5124.278015, t_next=5126.868098
+    head: '\x1b[1;39mModel     \x1b[0m\x1b[1;39mController  \x1b[0m\x1b[1;39mCloud/Region         \x1b[0m\x1b[1;39mVersion  \x1b[0m\x1b[1;39mSLA          \x1b[0m\x1b[1;39mTimestamp\x1b[0m\r\ntutorial  overlord    localhost/localhost  3.6.29   unsupported  00:09:43Z\r\n\r\n\x1b[1;39mApp                            \x1b[0m\x1b[1;39mVersion  \x1b[0m\x1b[1;39mStatus  \x1b[0m\x1b[1;39mScale  \x1b[0m\x1b[1;39mCharm                          \x1b[0m\x1b[1;39mChannel         \x1b[0m\x1b[1;39mRev  '
+    tail: '  \x1b[0mjuju-54b26f-14  ubuntu@24.04  kafka-tutorial  \x1b[37mRunning\x1b[0m\r\n15       \x1b[32mstarted  \x1b[0m\x1b[36m10.60.185.179  \x1b[0mjuju-54b26f-15  ubuntu@24.04  kafka-tutorial  \x1b[37mRunning\x1b[0m\r\n16       \x1b[32mstarted  \x1b[0m\x1b[36m10.60.185.143  \x1b[0mjuju-54b26f-16  ubuntu@24.04  kafka-tutorial  \x1b[37mRunning\x1b[0m\r\n'
+--- tut-7 #25 kind=enter input="\x1b[7mjuju ssh kafka/leader sudo -i charmed-kafka.log-dirs --describe \\\x1b[27m\r\n\r\x1b[7m  --bootstrap-server 10.60.185.178:19093 \\\x1b[27m\r\n\r\x1b[7m  --command-config '$CONF"
+    out 26187 chars, 11 events, t_enter=11984.989242, t_next=11987.861991
+    head: '\x1b[1;39m{\r\n  \x1b[0m\x1b[1;34m"broker"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[0;39m103\x1b[0m\x1b[1;39m,\r\n  \x1b[0m\x1b[1;34m"logDirs"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[1;39m[\r\n    \x1b[1;39m{\r\n      \x1b[0m\x1b[1;34m"partitions"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[1;39m[\r\n        \x1b[1;39m{\r\n          \x1b[0m\x1b[1;34m"partition"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[0;32m"__consumer_offsets-13"\x1b[0m\x1b[1;39m,\r\n          \x1b[0m\x1b[1;34m"size"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[0;39m14793\x1b[0m\x1b[1;39m,\r\n          \x1b[0m\x1b[1;34m"offset'
+    tail: '   \x1b[1;39m}\x1b[0m\x1b[1;39m\r\n      \x1b[1;39m]\x1b[0m\x1b[1;39m,\r\n      \x1b[0m\x1b[1;34m"error"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[0;90mnull\x1b[0m\x1b[1;39m,\r\n      \x1b[0m\x1b[1;34m"logDir"\x1b[0m\x1b[1;39m: \x1b[0m\x1b[0;32m"/var/snap/charmed-kafka/common/var/lib/kafka/data/10/log"\x1b[0m\x1b[1;39m\r\n    \x1b[1;39m}\x1b[0m\x1b[1;39m\r\n  \x1b[1;39m]\x1b[0m\x1b[1;39m\r\n\x1b[1;39m}\x1b[0m\r\n'
+--- tut-7 #27 kind=enter input='\x1b[7mjuju run kraft/leader rebalance mode=full --wait=10m\x1b[27m\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Cjuju run kraft/leader r'
+    out 6633 chars, 3 events, t_enter=12280.027825, t_next=12297.363292
+    head: 'Running operation \x1b[36m86\x1b[0m with \x1b[35m1\x1b[0m task\r\n  - task \x1b[36m87\x1b[0m on \x1b[1;39munit-kraft-1\x1b[0m\r\n\r\nWaiting for task \x1b[36m87\x1b[0m...\r\n\x1b[32mgoalsummary:\r\n  replicadistributiongoal:\r\n    clustermodelstats:\r\n      metadata:\r\n        brokers: "4"\r\n        replicas: "297"\r\n        topics: "11"\r\n      statistics:\r\n        avg:\r\n          cpu: "1.3135507106781006"\r\n          disk: "0.44745445251464844"'
+    tail: 'umleadermovements: "0"\r\n  numreplicamovements: "0"\r\n  ondemandbalancednessscoreafter: "100.0"\r\n  ondemandbalancednessscorebefore: "100.0"\r\n  provisionrecommendation: \'[ReplicaDistributionGoal] Remove at least 1 broker.\'\r\n  provisionstatus: OVER_PROVISIONED\r\n  recentwindows: "3"\r\nversion: "1"\r\n\x1b[0m\r\n'
+--- tut-7 #28 kind=enter input='\x1b[7mjuju run kraft/leader rebalance mode=full dryrun=false --wait=10m\x1b[27m\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Cjuju run k'
+    out 6639 chars, 5 events, t_enter=12300.797286, t_next=12318.16951
+    head: 'Running operation \x1b[36m88\x1b[0m with \x1b[35m1\x1b[0m task\r\n  - task \x1b[36m89\x1b[0m on \x1b[1;39munit-kraft-1\x1b[0m\r\n\r\nWaiting for task \x1b[36m89\x1b[0m...\r\n\x1b[32mgoalsummary:\r\n  replicadistributiongoal:\r\n    clustermodelstats:\r\n      metadata:\r\n        brokers: "4"\r\n        replicas: "297"\r\n        topics: "11"\r\n      statistics:\r\n        avg:\r\n          cpu: "1.3307331800460815"\r\n          disk: "0.4548346996307373"\r'
+    tail: 'umleadermovements: "0"\r\n  numreplicamovements: "0"\r\n  ondemandbalancednessscoreafter: "100.0"\r\n  ondemandbalancednessscorebefore: "100.0"\r\n  provisionrecommendation: \'[ReplicaDistributionGoal] Remove at least 1 broker.\'\r\n  provisionstatus: OVER_PROVISIONED\r\n  recentwindows: "3"\r\nversion: "1"\r\n\x1b[0m\r\n'
+--- tut-8 #1 kind=enter input='\x1b[7mjuju destroy-model tutorial --destroy-storage --force --no-prompt\x1b[27m\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Cjuju destr'
+    out 318 chars, 16 events, t_enter=24.905188, t_next=42.795827
+    head: 'Destroying model\r\nWaiting for model to be removed, 8 machine(s), 3 application(s), 7 filesystems(s)........\r\nWaiting for model to be removed, 8 machine(s), 3 application(s), 5 filesystems(s)...\r\nWaiting for model to be removed, 8 machine(s)........\r\nWaiting for model to be removed, 3 machine(s)...\r\nModel destroyed.\r\n'
+--- tut-8 #3 kind=enter input='\x1b[7mjuju controllers\x1b[27m\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08juju controllers\x08\x1b[C'
+    out 265 chars, 2 events, t_enter=69.156782, t_next=69.299305
+    head: 'Use --refresh option with this command to see the latest information.\r\n\r\nController  Model     User   Access     Cloud/Region         Models  Nodes    HA  Version\r\n\x1b[32moverlord*   \x1b[0mtutorial  admin  superuser  localhost/localhost       1      1  none  3.6.29  \r\n'
+--- tut-8 #4 kind=enter input='\x1b[7mjuju destroy-controller overlord\x1b[27m\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Cjuju destroy-controller overlord\x08\x1b[C'
+    out 295 chars, 11 events, t_enter=73.911063, t_next=82.893285
+    head: '\x1b[33mWARNING\x1b[0m This command will destroy the "overlord" controller and all its resources\r\n\r\n\r\nTo continue, enter the name of the controller to be unregistered: overlord\r\nDestroying controller\r\nWaiting for model resources to be reclaimed\r\nAll models reclaimed, cleaning up controller machines\r\n'
+--- tut-8 #5 kind=enter input='\x1b[7msudo snap remove juju --purge\x1b[27m\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Csudo snap remove juju --purge\x08\x1b[C'
+    out 2952 chars, 18 events, t_enter=98.875313, t_next=102.448206
+    head: '\rDisconnect juju:home from snapd:home                                                                                                                                      /\rDisconnect juju:config-lxd from snapd:personal-files                                                                                                                      -\rDisconnect juju:config-lxd from snapd:personal-files                                                                                                                      \\\rDisconnect juju:network-bind from snapd:network-bind                                                                                                                      |\rDisconnect '
+    tail: '\rRemove snap "juju" (36360) from the system                                                                                                                                /\r\x1b[0m\x1b[?25h\x1b[Kjuju removed\r\n'
+--- tut-8 #6 kind=enter input='\x1b[7mlxc list\x1b[27m\x08\x08\x08\x08\x08\x08\x08\x08lxc list\x08\x1b[C'
+    out 153 chars, 1 events, t_enter=107.86415, t_next=108.277991
+    head: '+------+-------+------+------+------+-----------+\r\n| NAME | STATE | IPV4 | IPV6 | TYPE | SNAPSHOTS |\r\n+------+-------+------+------+------+-----------+\r\n'
+--- tut-8 #8 kind=enter input='sudo snap remove lxd --purge^[[D\x08\x1b[K\x08\x1b[K\x08\x08\x1b[K\x08\x1b[Ke'
+    out 7677 chars, 45 events, t_enter=120.811122, t_next=125.843621
+    head: '\rStop snap "lxd" services                                                                                                                                                  /\rStop snap "lxd" services                                                                                                                                                  -\rStop snap "lxd" services                                                                                                                                                  \\\rStop snap "lxd" services                                                                                                                                                  |\rStop snap "'
+    tail: '\\\rRemove snap "lxd" (41296) from the system                                                                                                                                 |\r\x1b[0m\x1b[?25h\x1b[Klxd removed\r\n'
+ev   8   24.905 '\r\n\x1b[?2004l\r'
+ev   9   25.067 'Destroying model'
+ev  10   25.094 '\r\nWaiting for model to be removed, 8 machine(s), 3 application(s), 7 filesystems(s)...'
+ev  11   25.150 '.'
+ev  12   25.219 '.'
+ev  13   25.380 '.'
+ev  14   25.600 '.'
+ev  15   25.971 '.'
+ev  16   26.668 '\r\nWaiting for model to be removed, 8 machine(s), 3 application(s), 5 filesystems(s)...'
+ev  17   27.951 '\r\nWaiting for model to be removed, 8 machine(s)...'
+ev  18   30.317 '.'
+ev  19   32.321 '.'
+ev  20   34.574 '.'
+ev  21   36.581 '.'
+ev  22   38.622 '.'
+ev  23   40.779 '\r\nWaiting for model to be removed, 3 machine(s)...'
+ev  24   42.781 '\r\nModel destroyed.\r\n'
+ev  25   42.796 '\x1b[?2004h\x1b]0;ubuntu@kafka-tutorial: ~\x07\x1b[01;32mubuntu@kafka-tutorial\x1b[00m:\x1b[01;34m~\x1b[00m$ '
+ev  26   52.456 'j'
+ev  27   52.466 'uju '
+ev  28   52.487 's'
+ev  29   52.704 't'
+ev  30   52.808 'a'
+ev  31   52.847 't'
+ev  32   53.285 'u'
+ev  33   53.579 's'
+ev  34   53.821 '\r\n\x1b[?2004l\r'
+ev  35   54.336 '\x1b[91mERROR\x1b[0m model overlord:admin/tutorial not found\r\n'
+ev  36   54.340 '\x1b[?2004h\x1b]0;ubuntu@kafka-tutorial: ~\x07\x1b[01;32mubuntu@kafka-tutorial\x1b[00m:\x1b[01;34m~\x1b[00m$ '
+ev  37   68.639 '\x1b[7mjuju controllers\x1b[27m'
+ev  38   68.924 '\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08\x08juju controllers\x08'
+ev  39   68.985 '\x1b[C'
+ev  40   69.157 '\r\n\x1b[?2004l\r'
+ev  41   69.294 'Use --refresh option with this command to see the latest information.\r\n\r\nController  Model     User   Access     Cloud/Region         Models  Nodes   '
+ev  42   69.294 '  \r\n'
+ev  43   69.299 '\x1b[?2004h\x1b]0;ubuntu@kafka-tutorial: ~\x07\x1b[01;32mubuntu@kafka-tutorial\x1b[00m:\x1b[01;34m~\x1b[00m$ '
+ev  44   73.450 '\x1b[7mjuju destroy-controller overlord\x1b[27m'
+ev  45   73.698 '\r\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[C\x1b[Cjuju destroy-controller overlord\x08'
+ev  46   73.751 '\x1b[C'
+ev  47   73.911 '\r\n\x1b[?2004l\r'
+ev  48   74.109 '\x1b[33mWARNING\x1b[0m This command will destroy the "overlord" controller and all its resources\r\n'
+ev  49   74.114 '\r\n\r\nTo continue, enter the name of the controller to be unregistered: '
+ev  50   79.541 'o'
+ev  51   79.544 've'
+ev  52   79.593 'r'
+ev  53   79.891 'l'
+ev  54   80.032 'o'
+ev  55   80.166 'r'
+ev  56   80.345 'd'
+ev  57   80.482 '\r\nDestroying controller\r\n'
+ev  58   80.493 'Waiting for model resources to be reclaimed\r\nAll models reclaimed, cleaning up controller machines\r\n'
+ev  59   82.893 '\x1b[?2004h\x1b]0;ubuntu@kafka-tutorial: ~\x07\x1b[01;32mubuntu@kafka-tutorial\x1b[00m:\x1b[01;34m~\x1b[00m$ '

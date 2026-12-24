@@ -1,0 +1,149 @@
+=== #0 ev0-25 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.4s 
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |    ... (19 rows) ...
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Fri Dec  4 11:47:47 2026 from 10.189.154.1
+=== #1 ev25-63 t=13.5 [ubuntu@kafka-tutorial-vm: ~] dur=3.5s BS PASTE
+$ juju deploy kafka -n 3 --channel 4/stable --trust --config roles=broker --config profile=testing
+  | Deployed "kafka" from charm-hub charm "kafka", revision 273 in channel 4/stable on ubuntu@24.04/stable
+=== #2 ev63-79 t=638.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.3s PASTE
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  12:16:30Z
+  | 
+  | App    Version  Status   Scale  Charm  Channel   Rev  Exposed  Message
+  | kafka           waiting    0/3  kafka  4/stable  273  no       waiting for machine
+  | 
+  |    ... (3 rows) ...
+  | kafka/2  waiting   allocating  2                               waiting for machine
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        pending  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        pending  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        pending               juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #3 ev79-88 t=657.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  12:49:25Z
+  | 
+  | App    Version  Status   Scale  Charm  Channel   Rev  Exposed  Message
+  | kafka  4.3.0    blocked      3  kafka  4/stable  273  no       application needs to be related with a KRaft controller
+  | 
+  |    ... (3 rows) ...
+  | kafka/2   blocked   idle   2        10.6.78.188            application needs to be related with a KRaft controller
+  | 
+  | Machine  State    Address      Inst id        Base          AZ                 Message
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #4 ev88-94 t=2632.6 [ubuntu@kafka-tutorial-vm: ~] dur=1.0s PASTE
+$ juju deploy kafka -n 3 --channel 4/stable --trust --config roles=controller,balancer --config profile=testing kraft
+  | Deployed "kraft" from charm-hub charm "kafka", revision 273 in channel 4/stable on ubuntu@24.04/stable
+=== #5 ev94-99 t=2696.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.3s PASTE
+$ juju integrate kafka:peer-cluster-orchestrator kraft:peer-cluster
+=== #6 ev99-119 t=2716.6 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s 
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  13:03:53Z
+  | 
+  | App    Version  Status  Scale  Charm  Channel   Rev  Exposed  Message
+  | kafka  4.3.0    active      3  kafka  4/stable  273  no       machine system settings are not optimal - see logs for info
+  | kraft  4.3.0    active      3  kafka  4/stable  273  no       machine system settings are not optimal - see logs for info
+  |    ... (10 rows) ...
+  | 0        started  10.6.78.103  juju-31f30c-0  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 1        started  10.6.78.54   juju-31f30c-1  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 2        started  10.6.78.188  juju-31f30c-2  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 3        started  10.6.78.221  juju-31f30c-3  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 4        started  10.6.78.163  juju-31f30c-4  ubuntu@24.04  kafka-tutorial-vm  Running
+  | 5        started  10.6.78.40   juju-31f30c-5  ubuntu@24.04  kafka-tutorial-vm  Running
+=== #7 ev119-125 t=3500.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ juju show-secret --reveal cluster.kafka.app
+  | b0u94bq6q563sk31hdo0:
+  |   revision: 1
+  |   checksum: d516f39036bb2f71a49099e2e4d24c42830133d1d6c7dd2185796f0fc696cc80
+  |   owner: kafka
+  |   label: cluster.kafka.app
+  |   created: 2026-12-04T12:20:38Z
+  |    ... (47 rows) ...
+  |       dfFdAoGBANbIauAt1ZNuYL5OBVvAgx6dYq7D+upjDmlx/EfgnjAt8qqmPtx8Ykco
+  |       1DMKqeIDx4fZxWlxR+lAaSxcPwdVWA0tDcBZ2Esr7BaqaZCYLhQD4b2jp15ASS04
+  |       CumL7v6NFtNvri/v29g3kHScgr+jbh/drdXkSG33jmcSCtBUTp4S
+  |       -----END RSA PRIVATE KEY-----
+  |     operator-password: hSjpYzVS9KQH7pmv3D0paGjU6sqWgqIr
+  |     replication-password: cn25UmE20gysVLeTXKXRuRhO0feRzeaO
+=== #8 ev125-131 t=3532.3 [ubuntu@kafka-tutorial-vm: ~] dur=0.5s PASTE
+$ juju show-secret --reveal cluster.kafka.app | yq -r '.[].content["operator-password"]'
+  | hSjpYzVS9KQH7pmv3D0paGjU6sqWgqIr
+=== #9 ev131-136 t=3582.5 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s PASTE
+$ bootstrap_address=$(juju show-unit kafka/0 | yq '.. | ."public-address"? // ""' | tr -d '"' | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+=== #10 ev136-141 t=3600.1 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s PASTE
+$ export BOOTSTRAP_SERVER="${bootstrap_address}:19093"
+=== #11 ev141-148 t=3610.5 [ubuntu@kafka-tutorial-vm: ~] dur=1.0s PASTE
+$ juju ssh kafka/leader sudo -i "ls \$BIN/bin"
+  | bin-wrapper.bash              kafka-console-consumer.sh        kafka-get-offsets.sh           kafka-run-class.sh                  kafka-verifiable-consumer.sh
+  | connect-distributed.sh        kafka-console-producer.sh        kafka-groups.sh                kafka-server-start.sh               kafka-verifiable-producer.sh
+  | connect-mirror-maker.sh       kafka-console-share-consumer.sh  kafka-jmx.sh                   kafka-server-stop.sh                kafka-verifiable-share-consumer.sh
+  | connect-plugin-path.sh        kafka-consumer-groups.sh         kafka-leader-election.sh       kafka-share-consumer-perf-test.sh   start-wrapper.bash
+  | connect-standalone.sh         kafka-consumer-perf-test.sh      kafka-log-dirs.sh              kafka-share-groups.sh               trogdor.sh
+  | kafka-acls.sh                 kafka-delegation-tokens.sh       kafka-metadata-quorum.sh       kafka-storage.sh                    windows
+  | kafka-broker-api-versions.sh  kafka-delete-records.sh          kafka-metadata-shell.sh        kafka-streams-application-reset.sh
+  | kafka-client-metrics.sh       kafka-dump-log.sh                kafka-producer-perf-test.sh    kafka-streams-groups.sh
+  | kafka-cluster.sh              kafka-e2e-latency.sh             kafka-reassign-partitions.sh   kafka-topics.sh
+  | kafka-configs.sh              kafka-features.sh                kafka-replica-verification.sh  kafka-transactions.sh
+  | Connection to 10.6.78.103 closed.
+=== #12 ev148-155 t=3630.5 [ubuntu@kafka-tutorial-vm: ~] dur=2.2s PASTE
+$ juju ssh kafka/0 sudo -i \
+    "charmed-kafka.topics \
+        --create \
+        --topic test-topic \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+  | Created topic test-topic.
+  | Connection to 10.6.78.103 closed.
+=== #13 ev155-162 t=3642.3 [ubuntu@kafka-tutorial-vm: ~] dur=2.1s PASTE
+$ juju ssh kafka/0 sudo -i \
+    "charmed-kafka.topics \
+        --list \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+  | __CruiseControlMetrics
+  | __KafkaCruiseControlBrokerMetricSamples
+  | __KafkaCruiseControlModelTrainingSamples
+  | __KafkaCruiseControlPartitionMetricSamples
+  | test-topic
+  | Connection to 10.6.78.103 closed.
+=== #14 ev162-168 t=3648.0 [ubuntu@kafka-tutorial-vm: ~] dur=2.2s PASTE
+$ juju ssh kafka/0 sudo -i \
+    "charmed-kafka.topics \
+        --delete \
+        --topic test-topic \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+  | Connection to 10.6.78.103 closed.
+=== #15 ev168-176 t=3657.1 [ubuntu@kafka-tutorial-vm: ~] dur=2.4s PASTE
+$ juju ssh kafka/0 sudo -i \
+    "charmed-kafka.topics \
+        --list \
+        --bootstrap-server $BOOTSTRAP_SERVER \
+        --command-config \$CONF/client.properties"
+  | __CruiseControlMetrics
+  | __KafkaCruiseControlBrokerMetricSamples
+  | __KafkaCruiseControlModelTrainingSamples
+  | __KafkaCruiseControlPartitionMetricSamples
+  | Connection to 10.6.78.103 closed.
+=== #16 ev176-178 t=3677.2 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s NO-ENTER
+$ 
+logout
+=== #17 ev178-180 t=3679.2 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s NO-ENTER
+$ 
+exit

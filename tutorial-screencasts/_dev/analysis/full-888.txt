@@ -1,0 +1,81 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.5s enter
+$ multipass shell kafka-tutorial-vm
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Thu Dec 24 21:07:51 GMT 2026
+  | 
+  |   System load:  4.05               Processes:             627
+  |   Usage of /:   74.9% of 47.39GB   Users logged in:       0
+  |   Memory usage: 54%                IPv4 address for eth0: 10.189.154.27
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 22 updates can be applied immediately.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Thu Dec 24 20:32:42 2026 from 10.189.154.1
+=== #1 t=3.4 [ubuntu@kafka-tutorial-vm: ~] dur=31.4s enter
+$ juju destroy-model tutorial --destroy-storage --force --no-prompt
+  | Destroying model
+  | Waiting for model to be removed, 13 machine(s), 9 application(s), 9 filesystems(s).........
+  | Waiting for model to be removed, 13 machine(s), 9 application(s), 8 filesystems(s)...
+  | Waiting for model to be removed, 13 machine(s), 9 application(s), 3 filesystems(s)...
+  | Waiting for model to be removed, 13 machine(s), 9 application(s), 1 filesystems(s)...
+  | Waiting for model to be removed, 13 machine(s), 9 application(s)...
+  | Waiting for model to be removed, 13 machine(s), 7 application(s)...
+  | Waiting for model to be removed, 13 machine(s), 3 application(s)...
+  | Waiting for model to be removed, 13 machine(s)......
+  | Waiting for model to be removed, 9 machine(s)...
+  | Waiting for model to be removed, 3 machine(s)...
+  | Waiting for model to be removed, 1 machine(s)...
+  | Model destroyed.
+=== #2 t=37.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.2s enter
+$ juju controllers
+  | Use --refresh option with this command to see the latest information.
+  | 
+  | Controller  Model     User   Access     Cloud/Region         Models  Nodes    HA  Version
+  | overlord*   tutorial  admin  superuser  localhost/localhost       1      1  none  3.6.29
+=== #3 t=48.1 [ubuntu@kafka-tutorial-vm: ~] dur=5.3s enter
+$ juju destroy-controller overlord
+  | WARNING This command will destroy the "overlord" controller and all its resources
+  | 
+  | 
+  | To continue, enter the name of the controller to be unregistered: overlord
+  | Destroying controller
+  | Waiting for model resources to be reclaimed
+  | All models reclaimed, cleaning up controller machines
+=== #4 t=56.9 [ubuntu@kafka-tutorial-vm: ~] dur=3.8s enter
+$ sudo snap remove juju --purge
+  | juju removed
+=== #5 t=69.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.4s enter
+$ lxc list
+  | +------+-------+------+------+------+-----------+
+  | | NAME | STATE | IPV4 | IPV6 | TYPE | SNAPSHOTS |
+  | +------+-------+------+------+------+-----------+
+=== #6 t=71.4 [ubuntu@kafka-tutorial-vm: ~] dur=5.0s enter
+$ sudo snap remove lxd --purge
+  | 2026-12-24T21:09:13Z INFO Waiting for "snap.lxd.daemon.service" to stop.
+  | lxd removed
+=== #7 t=89.0 [ubuntu@kafka-tutorial-vm: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #8 t=90.1 [vladimir@Defcontress-U-24: ~/rec/222] dur=0.0s ctrl-d
+$ 
+  | exit

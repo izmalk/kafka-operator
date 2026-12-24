@@ -1,0 +1,7 @@
+cloudinit-userdata: |
+  postruncmd:
+    - [ 'sh', '-c', 'echo vm.max_map_count=262144 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo vm.swappiness=0 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo net.ipv4.tcp_retries2=5 >> /etc/sysctl.conf' ]
+    - [ 'sh', '-c', 'echo fs.file-max=1048576 >> /etc/sysctl.conf' ]
+    - [ 'sysctl', '-p' ]

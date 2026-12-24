@@ -1,0 +1,38 @@
+   final status: 20:28:58Z + 36 s (cast) = integrate >= 20:29:33Z, shown as 20:39:33Z
+## stage-6.cast: 35 steps, 41 markers, 61.8 s
+   foreign identifiers left: none
+  ok  1 667#1   juju status
+  ok  2 667#2   sudo tee -a /etc/sysctl.conf > /dev/null <<EOT … EOT
+  ok  3 667#3   sudo sysctl -p
+  ok  4 667#4   cat <<EOF > $HOME/cloudinit-userdata.yaml … EOF
+  ok  5 667#5   juju model-config --file=$HOME/cloudinit-userdata.yaml
+  ok  6 667#6   juju deploy kafka-connect, postgresql, opensearch
+  ok  7 667#8   juju status  [inline: Kafka Connect and OpenSearch blocked]
+  ok  8 667#10  juju integrate opensearch:certificates self-signed-certificates:certificates  [as recorded; docs omit the second `:certificates`]
+  ok  9 667#11  juju integrate kafka kafka-connect
+  ok 10 667#12  juju integrate kafka-connect self-signed-certificates
+  ok 11 667#13  juju status  [inline: replaces `watch juju status --color`]
+  ok 12 667#14  cat <<EOF > ~/populate.sql … EOF
+  ok 13 667#15  juju scp ~/populate.sql postgresql/0:/home/ubuntu/populate.sql
+  ok 14 667#16  juju run postgresql/leader get-password
+  ok 15 667#17  juju ssh postgresql/leader
+  ok 16 667#18  psql --host $(hostname -i) --username operator --password --dbname postgres -c …
+  ok 17 667#19  cat populate.sql | psql --host $(hostname -i) --username operator --password --…
+  ok 18 667#20  psql --host $(hostname -i) --username operator --password --dbname tutorial -c …
+  ok 19 667#22  exit  [inline: Ctrl+D shown as `exit`]
+  ok 20 667#23  juju deploy postgresql-connect-integrator --channel edge --config mode=source -…
+  ok 21 667#24  juju integrate postgresql-connect-integrator postgresql
+  ok 22 667#25  juju integrate postgresql-connect-integrator kafka-connect
+  ok 23 667#27  juju status  [inline: postgresql-connect-integrator RUNNING]
+  ok 24 667#28  juju deploy opensearch-connect-integrator --channel edge --config mode=sink --c…
+  ok 25 667#29  juju integrate opensearch-connect-integrator opensearch
+  ok 26 667#30  juju integrate opensearch-connect-integrator kafka-connect
+  ok 27 667#27  juju status  [RECONSTRUCTED: 667#27 + sink integrator rows]
+  ok 28 tut6#31  juju run opensearch/leader get-password  [from tut-6]
+  ok 29 tut6#32  OPENSEARCH_IP=$(juju ssh opensearch/0 'hostname -i' | tr -d '\r\n')  [from tut-6, IP -> 667]
+  ok 30 tut6#34  curl -u admin:z1MgTGSTLdksqPDe5VdROg4ll9l4AfHD -k -sS "https://${OPENSEARCH_IP}…  [from tut-6]
+  ok 31 667#16  juju run postgresql/leader get-password  [REPLAYED: 667's first get-password output]
+  ok 32 667#17  juju ssh postgresql/leader  [REPLAYED: 667's first login banner]
+  ok 33 tut6#37  psql --host $(hostname -i) --username operator --password --dbname tutorial -c …  [from tut-6]
+  ok 34 tut6#38  exit  [inline: from tut-6, Ctrl+D shown as `exit`, IP -> 667]
+  ok 35 tut6#39  curl -u admin:z1MgTGSTLdksqPDe5VdROg4ll9l4AfHD -k -sS "https://${OPENSEARCH_IP}…  [from tut-6]

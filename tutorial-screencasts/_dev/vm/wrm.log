@@ -1,0 +1,26 @@
+20:45:14 +0s active/executing:  p103=68
+20:45:38 +24s active/executing:  p103=68
+20:46:01 +47s active/executing:  p103=68
+20:46:23 +69s active/executing:  p103=68
+20:46:46 +92s active/executing:  p103=68
+20:47:09 +115s active/executing:  p103=68
+20:47:32 +138s active/executing:  p103=68
+20:47:55 +161s active/executing:  p103=68
+20:48:18 +184s active/executing:  p103=68
+20:48:41 +207s active/executing:  p103=68
+20:49:04 +230s active/executing:  p103=68
+20:49:27 +253s active/executing:  p103=68
+20:49:49 +275s active/executing:  p103=68
+20:50:12 +298s active/executing:  p103=68
+20:50:35 +321s active/executing:  p103=68
+20:50:57 +343s active/executing:  p103=68
+20:51:20 +366s active/executing:  p103=68
+20:51:43 +389s active/executing:  p103=68
+20:52:05 +411s active/executing:  p103=58
+20:52:28 +434s active/executing:  p103=38
+20:52:51 +457s active/executing:  p103=18
+20:53:13 +479s active/executing:  p103=0
+20:53:36 +502s active/executing:  p103=0
+20:53:59 +525s blocked/executing: application needs to be related with a KRaft controller p103=0
+20:54:21 +547s gone/-:  p103=0
+DONE

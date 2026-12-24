@@ -1,0 +1,1831 @@
+=== #0 t=0.0 [vladimir@Defcontress-U-24: ~/rec/111] dur=0.7s enter
+$ multipass shell kafka-tutorial
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-147-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Mon Nov 23 22:44:25 GMT 2026
+  | 
+  |   System load:  3.34               Processes:             668
+  |   Usage of /:   80.3% of 47.39GB   Users logged in:       0
+  |   Memory usage: 66%                IPv4 address for eth0: 10.189.154.134
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 68 updates can be applied immediately.
+  | 39 of these updates are standard security updates.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Mon Nov 23 20:30:00 2026 from 10.189.154.1
+=== #1 t=9.0 [ubuntu@kafka-tutorial: ~] dur=2.8s enter EDITED
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  22:44:41Z
+  | 
+  | App                            Version  Status       Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active           1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active           3  kafka                          4/stable        273  no
+  | kafka-connect                           active           1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    maintenance      3  kafka                          4/stable        273  no       Beginning rolling restart
+  | opensearch                              active           2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           blocked          1  opensearch-connect-integrator  latest/edge      16  no       Task Status: error communicating with Kafka Connec
+  | t, check logs.
+  | postgresql                     14.24    active           1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           blocked          1  postgresql-connect-integrator  latest/edge      17  no       Task Status: error communicating with Kafka Connec
+  | t, check logs.
+  | self-signed-certificates                active           1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent      Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle       6        10.60.185.243
+  | kafka-connect/0*                  active    idle       10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle       0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    executing  1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle       2        10.60.185.62    9092,19093/tcp
+  | kraft/0*                          active    idle       3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle       4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle       5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  blocked   idle       14       10.60.185.129   8080/tcp        Task Status: error communicating with Kafka Connect, check logs.
+  | opensearch/0                      active    idle       12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle       15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  blocked   idle       13       10.60.185.110   8080/tcp        Task Status: error communicating with Kafka Connect, check logs.
+  | postgresql/0*                     active    idle       11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle       8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+=== #2 t=24.5 [ubuntu@kafka-tutorial: ~] dur=0.3s enter EDITED
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  23:41:19Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active      3  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle   6        10.60.185.243
+  | kafka-connect/0*                  active    idle   10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle   2        10.60.185.62    9092,19093/tcp
+  | kraft/0*                          active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle   5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle   14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle   12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle   15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle   13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle   11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle   8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+=== #3 t=3422.3 [ubuntu@kafka-tutorial: ~] dur=0.2s enter EDITED
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  23:52:53Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active      3  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle   6        10.60.185.243
+  | kafka-connect/0*                  active    idle   10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle   2        10.60.185.62    9092,19093/tcp
+  | kraft/0*                          active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle   5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle   14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle   12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle   15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle   13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle   11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle   8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+=== #4 t=4116.2 [ubuntu@kafka-tutorial: ~] dur=0.2s enter
+$ juju config kraft roles=balancer,controller
+=== #5 t=4120.4 [ubuntu@kafka-tutorial: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  23:55:24Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active      3  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle   6        10.60.185.243
+  | kafka-connect/0*                  active    idle   10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle   2        10.60.185.62    9092,19093/tcp
+  | kraft/0*                          active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle   5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle   14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle   12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle   15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle   13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle   11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle   8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+=== #6 t=4267.5 [ubuntu@kafka-tutorial: ~] dur=0.5s enter
+$ juju add-unit kafka
+=== #7 t=4270.5 [ubuntu@kafka-tutorial: ~] dur=0.6s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  23:55:34Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                                   active    3/4  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent       Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle        6        10.60.185.243
+  | kafka-connect/0*                  active    idle        10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle        0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle        1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle        2        10.60.185.62    9092,19093/tcp
+  | kafka/3                           waiting   allocating  16                                       waiting for machine
+  | kraft/0*                          active    idle        3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle        4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle        5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle        14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle        12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle        15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle        13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle        11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle        8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+  | 16       pending                 pending         ubuntu@24.04                  Creating container
+=== #8 t=4277.2 [ubuntu@kafka-tutorial: ~] dur=2.6s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  00:09:43Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active      4  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle   6        10.60.185.243
+  | kafka-connect/0*                  active    idle   10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle   2        10.60.185.62    9092,19093/tcp
+  | kafka/3                           active    idle   16       10.60.185.143   9092,19093/tcp
+  | kraft/0*                          active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle   5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle   14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle   12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle   15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle   13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle   11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle   8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+  | 16       started  10.60.185.143  juju-54b26f-16  ubuntu@24.04  kafka-tutorial  Running
+=== #9 t=5126.9 [ubuntu@kafka-tutorial: ~] dur=3.3s enter EDITED
+$ juju ssh kafka/leader sudo -i charmed-kafka.log-dirs --describe \
+    --bootstrap-server 10.60.185.178:19093 \
+    --command-config '$CONF/client.properties' \
+    2>/dev/null \
+    | sed -n '/^{/p' \
+    | jq '.brokers[] | select(.broker == 103)'
+  | {
+  |   "broker": 103,
+  |   "logDirs": [
+  |     {
+  |       "partitions": [],
+  |       "error": null,
+  |       "logDir": "/var/snap/charmed-kafka/common/var/lib/kafka/data/10/log"
+  |     }
+  |   ]
+  | }
+=== #10 t=5186.8 [ubuntu@kafka-tutorial: ~] dur=7.7s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 54 with 1 task
+  |   - task 55 on unit-kraft-0
+  | 
+  | Waiting for task 55...
+  | Action id 55 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #11 t=5220.4 [ubuntu@kafka-tutorial: ~] dur=5.4s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 56 with 1 task
+  |   - task 57 on unit-kraft-0
+  | 
+  | Waiting for task 57...
+  | Action id 57 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #12 t=6218.2 [ubuntu@kafka-tutorial: ~] dur=3.4s enter EDITED
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  00:33:23Z
+  | 
+  | App                            Version  Status  Scale  Charm                          Channel         Rev  Exposed  Message
+  | data-integrator                         active      1  data-integrator                latest/stable   418  no
+  | kafka                          4.3.0    active      4  kafka                          4/stable        273  no
+  | kafka-connect                           active      1  kafka-connect                  4/edge           57  no
+  | kraft                          4.3.0    active      3  kafka                          4/stable        273  no
+  | opensearch                              active      2  opensearch                     2/stable        344  no
+  | opensearch-connect-integrator           active      1  opensearch-connect-integrator  latest/edge      16  no       Task Status: TaskStatus.RUNNING
+  | postgresql                     14.24    active      1  postgresql                     14/stable      1217  no
+  | postgresql-connect-integrator           active      1  postgresql-connect-integrator  latest/edge      17  no       Task Status: TaskStatus.RUNNING
+  | self-signed-certificates                active      1  self-signed-certificates       1/stable        710  no
+  | 
+  | Unit                              Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*                active    idle   6        10.60.185.243
+  | kafka-connect/0*                  active    idle   10       10.60.185.163   8083/tcp
+  | kafka/0                           active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1*                          active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2                           active    idle   2        10.60.185.62    9092,19093/tcp
+  | kafka/3                           active    idle   16       10.60.185.143   9092,19093/tcp
+  | kraft/0*                          active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1                           active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2                           active    idle   5        10.60.185.93    9098/tcp
+  | opensearch-connect-integrator/0*  active    idle   14       10.60.185.129   8080/tcp        Task Status: TaskStatus.RUNNING
+  | opensearch/0                      active    idle   12       10.60.185.169   9200/tcp
+  | opensearch/1*                     active    idle   15       10.60.185.179   9200/tcp
+  | postgresql-connect-integrator/0*  active    idle   13       10.60.185.110   8080/tcp        Task Status: TaskStatus.RUNNING
+  | postgresql/0*                     active    idle   11       10.60.185.61    5432/tcp        Primary
+  | self-signed-certificates/0*       active    idle   8        10.60.185.31
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 8        started  10.60.185.31   juju-54b26f-8   ubuntu@24.04  kafka-tutorial  Running
+  | 10       started  10.60.185.163  juju-54b26f-10  ubuntu@24.04  kafka-tutorial  Running
+  | 11       started  10.60.185.61   juju-54b26f-11  ubuntu@22.04  kafka-tutorial  Running
+  | 12       started  10.60.185.169  juju-54b26f-12  ubuntu@24.04  kafka-tutorial  Running
+  | 13       started  10.60.185.110  juju-54b26f-13  ubuntu@24.04  kafka-tutorial  Running
+  | 14       started  10.60.185.129  juju-54b26f-14  ubuntu@24.04  kafka-tutorial  Running
+  | 15       started  10.60.185.179  juju-54b26f-15  ubuntu@24.04  kafka-tutorial  Running
+  | 16       started  10.60.185.143  juju-54b26f-16  ubuntu@24.04  kafka-tutorial  Running
+=== #13 t=6546.1 [ubuntu@kafka-tutorial: ~] dur=9.7s enter EDITED
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 58 with 1 task
+  |   - task 59 on unit-kraft-0
+  | 
+  | Waiting for task 59...
+  | Action id 59 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #14 t=6563.2 [ubuntu@kafka-tutorial: ~] dur=7.8s enter EDITED
+$ free -h && uptime && df -h /
+  |                total        used        free      shared  buff/cache   available
+  | Mem:            15Gi        15Gi       138Mi       118Mi       420Mi       152Mi
+  | Swap:             0B          0B          0B
+  |  00:51:48 up  2:13,  3 users,  load average: 1060.23, 833.68, 417.28
+  | Filesystem      Size  Used Avail Use% Mounted on
+  | /dev/sda1        48G   41G  7.2G  85% /
+=== #15 t=7655.7 [ubuntu@kafka-tutorial: ~] dur=0.0s none
+$ shell failed: [ssh client] could not obtain exit state: 'Socket error: Connection reset by peer'
+=== #16 t=8412.8 [vladimir@Defcontress-U-24: ~/rec/111] dur=0.5s enter
+$ multipass shell kafka-tutorial
+  | Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-147-generic x86_64)
+  | 
+  |  * Documentation:  https://help.ubuntu.com
+  |  * Management:     https://landscape.canonical.com
+  |  * Support:        https://ubuntu.com/pro
+  | 
+  |  System information as of Tue Nov 24 01:08:34 GMT 2026
+  | 
+  |   System load:  6.65               Processes:             598
+  |   Usage of /:   51.2% of 47.39GB   Users logged in:       1
+  |   Memory usage: 39%                IPv4 address for eth0: 10.189.154.134
+  |   Swap usage:   0%
+  | 
+  |  * Canonical Workshop gives developers fast, composable, reproducible, and
+  |    secure developer environments that are perfect for agentic workflows.
+  | 
+  |    https://ubuntu.com/workshop
+  | 
+  | Expanded Security Maintenance for Applications is not enabled.
+  | 
+  | 68 updates can be applied immediately.
+  | 39 of these updates are standard security updates.
+  | To see these additional updates run: apt list --upgradable
+  | 
+  | Enable ESM Apps to receive additional future security updates.
+  | See https://ubuntu.com/esm or run: sudo pro status
+  | 
+  | New release '26.04.1 LTS' available.
+  | Run 'do-release-upgrade' to upgrade to it.
+  | 
+  | 
+  | Last login: Tue Nov 24 01:05:47 2026 from 10.189.154.1
+=== #17 t=8657.7 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 62 with 1 task
+  |   - task 63 on unit-kraft-1
+  | 
+  | Waiting for task 63...
+  | Action id 63 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #18 t=9981.6 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 64 with 1 task
+  |   - task 65 on unit-kraft-1
+  | 
+  | Waiting for task 65...
+  | Action id 65 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #19 t=10204.8 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 68 with 1 task
+  |   - task 69 on unit-kraft-1
+  | 
+  | Waiting for task 69...
+  | Action id 69 failed: CruiseControl balancer service has not yet collected enough data to provide a partition reallocation proposal
+  | error: CruiseControl balancer service has not yet collected enough data to provide
+  |   a partition reallocation proposal
+=== #20 t=10442.4 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=add brokerid=103 --wait=2m
+  | Running operation 70 with 1 task
+  |   - task 71 on unit-kraft-1
+  | 
+  | Waiting for task 71...
+  | Action id 71 failed: invalid brokerid
+  | error: invalid brokerid
+=== #21 t=11107.4 [ubuntu@kafka-tutorial: ~] dur=0.2s enter
+$ juju status
+  | Model     Controller  Cloud/Region         Version  SLA          Timestamp
+  | tutorial  overlord    localhost/localhost  3.6.29   unsupported  01:49:43Z
+  | 
+  | App              Version  Status  Scale  Charm            Channel        Rev  Exposed  Message
+  | data-integrator           active      1  data-integrator  latest/stable  418  no
+  | kafka            4.3.0    active      4  kafka            4/stable       273  no
+  | kraft            4.3.0    active      3  kafka            4/stable       273  no
+  | 
+  | Unit                Workload  Agent  Machine  Public address  Ports           Message
+  | data-integrator/0*  active    idle   6        10.60.185.243
+  | kafka/0             active    idle   0        10.60.185.178   9092,19093/tcp
+  | kafka/1             active    idle   1        10.60.185.128   9092,19093/tcp
+  | kafka/2             active    idle   2        10.60.185.62    9092,19093/tcp
+  | kafka/3*            active    idle   16       10.60.185.143   9092,19093/tcp
+  | kraft/0             active    idle   3        10.60.185.34    9098/tcp
+  | kraft/1*            active    idle   4        10.60.185.187   9098/tcp
+  | kraft/2             active    idle   5        10.60.185.93    9098/tcp
+  | 
+  | Machine  State    Address        Inst id         Base          AZ              Message
+  | 0        started  10.60.185.178  juju-54b26f-0   ubuntu@24.04  kafka-tutorial  Running
+  | 1        started  10.60.185.128  juju-54b26f-1   ubuntu@24.04  kafka-tutorial  Running
+  | 2        started  10.60.185.62   juju-54b26f-2   ubuntu@24.04  kafka-tutorial  Running
+  | 3        started  10.60.185.34   juju-54b26f-3   ubuntu@24.04  kafka-tutorial  Running
+  | 4        started  10.60.185.187  juju-54b26f-4   ubuntu@24.04  kafka-tutorial  Running
+  | 5        started  10.60.185.93   juju-54b26f-5   ubuntu@24.04  kafka-tutorial  Running
+  | 6        started  10.60.185.243  juju-54b26f-6   ubuntu@24.04  kafka-tutorial  Running
+  | 16       started  10.60.185.143  juju-54b26f-16  ubuntu@24.04  kafka-tutorial  Running
+=== #22 t=11127.0 [ubuntu@kafka-tutorial: ~] dur=17.3s enter EDITED
+$ juju run kraft/leader rebalance mode=full --wait=2m
+  | Running operation 72 with 1 task
+  |   - task 73 on unit-kraft-1
+  | 
+  | Waiting for task 73...
+  | ^[[A^[[A^[[A^[[A^[[A^[[A^[[A^[[A^[[A^[[A^[[Agoalsummary:
+  |   replicadistributiongoal:
+  |     clustermodelstats:
+  |       metadata:
+  |         brokers: "4"
+  |         replicas: "297"
+  |         topics: "11"
+  |       statistics:
+  |         avg:
+  |           cpu: "1.2349591255187988"
+  |           disk: "0.24190616607666016"
+  |           leaderreplicas: "40.75"
+  |           networkinbound: "0.2933979630470276"
+  |           networkoutbound: "0.23952478356659412"
+  |           potentialnwout: "0.2539929784834385"
+  |           replicas: "74.25"
+  |           topicreplicas: "6.75"
+  |         max:
+  |           cpu: "1.819597601890564"
+  |           disk: "0.7360210418701172"
+  |           leaderreplicas: "60"
+  |           networkinbound: "0.9319320917129517"
+  |           networkoutbound: "0.9418875835835934"
+  |           potentialnwout: "0.9419278688728809"
+  |           replicas: "79"
+  |           topicreplicas: "50"
+  |         min:
+  |           cpu: "0.2160072773694992"
+  |           disk: "0.028159141540527344"
+  |           leaderreplicas: "0"
+  |           networkinbound: "0.01617126353085041"
+  |           networkoutbound: "0.0"
+  |           potentialnwout: "0.01617126353085041"
+  |           replicas: "67"
+  |           topicreplicas: "0"
+  |         std:
+  |           cpu: "0.6372693288431889"
+  |           disk: "0.2873230472365298"
+  |           leaderreplicas: "24.221632892932714"
+  |           networkinbound: "0.37510946034914106"
+  |           networkoutbound: "0.4055618946217926"
+  |           potentialnwout: "0.3972202636867696"
+  |           replicas: "5.0682837331783235"
+  |           topicreplicas: "3.352591247629267"
+  |     goal: ReplicaDistributionGoal
+  |     optimizationtimems: "2"
+  |     status: FIXED
+  | loadafteroptimization:
+  |   brokers:
+  |     "100":
+  |       broker: "100"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.14727385342121124"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.07850837707519531"
+  |       diskpct: "1.579915239351045e-07"
+  |       followernwinrate: "0.01602354938222561"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "0.00014771414862480015"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.00014771414862480015"
+  |       pnwoutrate: "0.01617126353085041"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  |     "101":
+  |       broker: "101"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.21575509011745453"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.12493610382080078"
+  |       diskpct: "2.5142342986222836e-07"
+  |       followernwinrate: "0.009614124894142151"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.18367955088615417"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.016063835471868515"
+  |       pnwoutrate: "0.025677965953946114"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     "102":
+  |       broker: "102"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.2274497002363205"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.7360210418701172"
+  |       diskpct: "1.4811806126368568e-06"
+  |       followernwinrate: "4.029273986816406e-05"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "0.9318917989730835"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.9418875835835934"
+  |       pnwoutrate: "0.9419278688728809"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     "103":
+  |       broker: "103"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.0270009096711874"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.03219481557607651"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.03219481557607651"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |   hosts:
+  |     10-60-185-62:
+  |       cpupct: "0.2274497002363205"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.7360210418701172"
+  |       diskpct: "1.4811806126368568e-06"
+  |       followernwinrate: "4.029273986816406e-05"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "0.9318917989730835"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.9418875835835934"
+  |       pnwoutrate: "0.9419278688728809"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     10-60-185-128:
+  |       cpupct: "0.21575509011745453"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.12493610382080078"
+  |       diskpct: "2.5142342986222836e-07"
+  |       followernwinrate: "0.009614124894142151"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.18367955088615417"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.016063835471868515"
+  |       pnwoutrate: "0.025677965953946114"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     10-60-185-143:
+  |       cpupct: "0.0270009096711874"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.03219481557607651"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.03219481557607651"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |     10-60-185-178:
+  |       cpupct: "0.14727385342121124"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.07850837707519531"
+  |       diskpct: "1.579915239351045e-07"
+  |       followernwinrate: "0.01602354938222561"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "0.00014771414862480015"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.00014771414862480015"
+  |       pnwoutrate: "0.01617126353085041"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  | summary:
+  |   datatomovemb: "0"
+  |   excludedbrokersforleadership: '[]'
+  |   excludedbrokersforreplicamove: '[]'
+  |   excludedtopics: '[]'
+  |   intrabrokerdatatomovemb: "0"
+  |   monitoredpartitionspercentage: "100.0"
+  |   numintrabrokerreplicamovements: "0"
+  |   numleadermovements: "0"
+  |   numreplicamovements: "41"
+  |   ondemandbalancednessscoreafter: "100.0"
+  |   ondemandbalancednessscorebefore: "0.0"
+  |   provisionrecommendation: '[ReplicaDistributionGoal] Remove at least 1 broker.'
+  |   provisionstatus: OVER_PROVISIONED
+  |   recentwindows: "3"
+  | version: "1"
+=== #23 t=11589.7 [ubuntu@kafka-tutorial: ~] dur=79.4s enter EDITED
+$ juju run kraft/leader rebalance mode=full dryrun=false --wait=5m
+  | Running operation 76 with 1 task
+  |   - task 77 on unit-kraft-1
+  | 
+  | Waiting for task 77...
+  | goalsummary:
+  |   replicadistributiongoal:
+  |     clustermodelstats:
+  |       metadata:
+  |         brokers: "4"
+  |         replicas: "297"
+  |         topics: "11"
+  |       statistics:
+  |         avg:
+  |           cpu: "1.0961463451385498"
+  |           disk: "0.31138086318969727"
+  |           leaderreplicas: "40.75"
+  |           networkinbound: "0.2927713692188263"
+  |           networkoutbound: "0.23918989021331072"
+  |           potentialnwout: "0.2533907671459019"
+  |           replicas: "74.25"
+  |           topicreplicas: "6.75"
+  |         max:
+  |           cpu: "1.7576478719711304"
+  |           disk: "0.9615821838378906"
+  |           leaderreplicas: "60"
+  |           networkinbound: "0.9310490489006042"
+  |           networkoutbound: "0.9409783184528351"
+  |           potentialnwout: "0.9409790560603142"
+  |           replicas: "79"
+  |           topicreplicas: "50"
+  |         min:
+  |           cpu: "0.20935893058776855"
+  |           disk: "0.028159141540527344"
+  |           leaderreplicas: "0"
+  |           networkinbound: "0.015780502930283546"
+  |           networkoutbound: "0.0"
+  |           potentialnwout: "0.015780502930283546"
+  |           replicas: "67"
+  |           topicreplicas: "0"
+  |         std:
+  |           cpu: "0.5608279408934624"
+  |           disk: "0.3784631805166771"
+  |           leaderreplicas: "24.221632892932714"
+  |           networkinbound: "0.3749564523263913"
+  |           networkoutbound: "0.40522893065716503"
+  |           potentialnwout: "0.397018995639188"
+  |           replicas: "5.0682837331783235"
+  |           topicreplicas: "3.352591247629267"
+  |     goal: ReplicaDistributionGoal
+  |     optimizationtimems: "1"
+  |     status: FIXED
+  | loadafteroptimization:
+  |   brokers:
+  |     "100":
+  |       broker: "100"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.14282654225826263"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.09166812896728516"
+  |       diskpct: "1.844744208372753e-07"
+  |       followernwinrate: "0.015777797451164588"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "2.705479118958465e-06"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "2.705479118958465e-06"
+  |       pnwoutrate: "0.015780502930283546"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  |     "101":
+  |       broker: "101"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.1593708097934723"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.16411399841308594"
+  |       diskpct: "3.3026565666403134e-07"
+  |       followernwinrate: "0.009466677904129028"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.183230921626091"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.01577853411436081"
+  |       pnwoutrate: "0.025245212018489838"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     "102":
+  |       broker: "102"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.2197059839963913"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.9615821838378906"
+  |       diskpct: "1.9351034917953203e-06"
+  |       followernwinrate: "7.152557373046875e-07"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "0.9310483336448669"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.9409783184528351"
+  |       pnwoutrate: "0.9409790560603142"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     "103":
+  |       broker: "103"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.02616986632347107"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.03155829757452011"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.03155829757452011"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |   hosts:
+  |     10-60-185-62:
+  |       cpupct: "0.2197059839963913"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.9615821838378906"
+  |       diskpct: "1.9351034917953203e-06"
+  |       followernwinrate: "7.152557373046875e-07"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "0.9310483336448669"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.9409783184528351"
+  |       pnwoutrate: "0.9409790560603142"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     10-60-185-128:
+  |       cpupct: "0.1593708097934723"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.16411399841308594"
+  |       diskpct: "3.3026565666403134e-07"
+  |       followernwinrate: "0.009466677904129028"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.183230921626091"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.01577853411436081"
+  |       pnwoutrate: "0.025245212018489838"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     10-60-185-143:
+  |       cpupct: "0.02616986632347107"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.03155829757452011"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.03155829757452011"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |     10-60-185-178:
+  |       cpupct: "0.14282654225826263"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.09166812896728516"
+  |       diskpct: "1.844744208372753e-07"
+  |       followernwinrate: "0.015777797451164588"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "2.705479118958465e-06"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "2.705479118958465e-06"
+  |       pnwoutrate: "0.015780502930283546"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  | summary:
+  |   datatomovemb: "0"
+  |   excludedbrokersforleadership: '[]'
+  |   excludedbrokersforreplicamove: '[]'
+  |   excludedtopics: '[]'
+  |   intrabrokerdatatomovemb: "0"
+  |   monitoredpartitionspercentage: "100.0"
+  |   numintrabrokerreplicamovements: "0"
+  |   numleadermovements: "0"
+  |   numreplicamovements: "41"
+  |   ondemandbalancednessscoreafter: "100.0"
+  |   ondemandbalancednessscorebefore: "0.0"
+  |   provisionrecommendation: '[ReplicaDistributionGoal] Remove at least 1 broker.'
+  |   provisionstatus: OVER_PROVISIONED
+  |   recentwindows: "3"
+  | version: "1"
+=== #24 t=11917.6 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=add dryrun=false brokerid=103 --wait=10m
+  | Running operation 78 with 1 task
+  |   - task 79 on unit-kraft-1
+  | 
+  | Waiting for task 79...
+  | Action id 79 failed: invalid brokerid
+  | error: invalid brokerid
+=== #25 t=11962.1 [ubuntu@kafka-tutorial: ~] dur=2.9s enter
+$ juju ssh kafka/leader sudo -i charmed-kafka.log-dirs --describe \
+    --bootstrap-server 10.60.185.178:19093 \
+    --command-config '$CONF/client.properties' \
+    2>/dev/null \
+    | sed -n '/^{/p' \
+    | jq '.brokers[] | select(.broker == 103)'
+  | {
+  |   "broker": 103,
+  |   "logDirs": [
+  |     {
+  |       "partitions": [
+  |         {
+  |           "partition": "__consumer_offsets-13",
+  |           "size": 14793,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-10",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-46",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-9",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-14",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-42",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-21",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-18",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-17",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-22",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-26",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-30",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-1",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-30",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-26",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-5",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-5",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-38",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-9",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-1",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-34",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-16",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-13",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-45",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-12",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-17",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-41",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-24",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-21",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-20",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-49",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-0",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-29",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-0",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-25",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-4",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-8",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-37",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-8",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-4",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-33",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-15",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-48",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-11",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-44",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-23",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-20",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-19",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-24",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-28",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-32",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "test-topic-0",
+  |           "size": 2119,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-28",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-7",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-40",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-3",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-36",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-7",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-47",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-14",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-43",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-10",
+  |           "size": 6514,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-15",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-22",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-18",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-31",
+  |           "size": 6101,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__KafkaCruiseControlModelTrainingSamples-27",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-27",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-39",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-6",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-35",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         },
+  |         {
+  |           "partition": "__consumer_offsets-2",
+  |           "size": 0,
+  |           "offsetLag": 0,
+  |           "isFuture": false
+  |         }
+  |       ],
+  |       "error": null,
+  |       "logDir": "/var/snap/charmed-kafka/common/var/lib/kafka/data/10/log"
+  |     }
+  |   ]
+  | }
+=== #26 t=11987.9 [ubuntu@kafka-tutorial: ~] dur=5.3s enter
+$ juju run kraft/leader rebalance mode=remove dryrun=false brokerid=103 --wait=10m
+  | Running operation 80 with 1 task
+  |   - task 81 on unit-kraft-1
+  | 
+  | Waiting for task 81...
+  | Action id 81 failed: invalid brokerid
+  | error: invalid brokerid
+=== #27 t=12037.5 [ubuntu@kafka-tutorial: ~] dur=17.3s enter
+$ juju run kraft/leader rebalance mode=full --wait=10m
+  | Running operation 86 with 1 task
+  |   - task 87 on unit-kraft-1
+  | 
+  | Waiting for task 87...
+  | goalsummary:
+  |   replicadistributiongoal:
+  |     clustermodelstats:
+  |       metadata:
+  |         brokers: "4"
+  |         replicas: "297"
+  |         topics: "11"
+  |       statistics:
+  |         avg:
+  |           cpu: "1.3135507106781006"
+  |           disk: "0.44745445251464844"
+  |           leaderreplicas: "40.75"
+  |           networkinbound: "0.3130834400653839"
+  |           networkoutbound: "0.25590774323791265"
+  |           potentialnwout: "0.271195484790951"
+  |           replicas: "74.25"
+  |           topicreplicas: "6.75"
+  |         max:
+  |           cpu: "1.8174549341201782"
+  |           disk: "1.413106918334961"
+  |           leaderreplicas: "60"
+  |           networkinbound: "1.0152426958084106"
+  |           networkoutbound: "1.0236309692263603"
+  |           potentialnwout: "1.0236309729516506"
+  |           replicas: "79"
+  |           topicreplicas: "50"
+  |         min:
+  |           cpu: "0.19932205975055695"
+  |           disk: "0.028159141540527344"
+  |           leaderreplicas: "0"
+  |           networkinbound: "0.01881568320095539"
+  |           networkoutbound: "0.0"
+  |           potentialnwout: "0.014111761003732681"
+  |           replicas: "67"
+  |           topicreplicas: "0"
+  |         std:
+  |           cpu: "0.6533781857603764"
+  |           disk: "0.5620826073486425"
+  |           leaderreplicas: "24.221632892932714"
+  |           networkinbound: "0.4110666206121366"
+  |           networkoutbound: "0.4432452114509024"
+  |           potentialnwout: "0.43444854235841274"
+  |           replicas: "5.0682837331783235"
+  |           topicreplicas: "3.352591247629267"
+  |     goal: ReplicaDistributionGoal
+  |     optimizationtimems: "1"
+  |     status: NO-ACTION
+  | loadafteroptimization:
+  |   brokers:
+  |     "100":
+  |       broker: "100"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.1881035566329956"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.11859321594238281"
+  |       diskpct: "2.386589000197515e-07"
+  |       followernwinrate: "0.018815681300167197"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "1.900788193509584e-09"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.900788193509584e-09"
+  |       pnwoutrate: "0.01881568320095539"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  |     "101":
+  |       broker: "101"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.22718186676502228"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.22995853424072266"
+  |       diskpct: "4.62772262274335e-07"
+  |       followernwinrate: "0.014111757278442383"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.17594014108181"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.014111761003732681"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     "102":
+  |       broker: "102"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.21657466888427734"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "1.413106918334961"
+  |       diskpct: "2.843759148111575e-06"
+  |       followernwinrate: "0.0"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "1.0152426958084106"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.0236309692263603"
+  |       pnwoutrate: "1.0236309729516506"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     "103":
+  |       broker: "103"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.024915257468819618"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.028223522007465363"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.028223522007465363"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |   hosts:
+  |     10-60-185-62:
+  |       cpupct: "0.21657466888427734"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "1.413106918334961"
+  |       diskpct: "2.843759148111575e-06"
+  |       followernwinrate: "0.0"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "1.0152426958084106"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.0236309692263603"
+  |       pnwoutrate: "1.0236309729516506"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     10-60-185-128:
+  |       cpupct: "0.22718186676502228"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.22995853424072266"
+  |       diskpct: "4.62772262274335e-07"
+  |       followernwinrate: "0.014111757278442383"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.17594014108181"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.014111761003732681"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     10-60-185-143:
+  |       cpupct: "0.024915257468819618"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.028223522007465363"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.028223522007465363"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |     10-60-185-178:
+  |       cpupct: "0.1881035566329956"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.11859321594238281"
+  |       diskpct: "2.386589000197515e-07"
+  |       followernwinrate: "0.018815681300167197"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "1.900788193509584e-09"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.900788193509584e-09"
+  |       pnwoutrate: "0.01881568320095539"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  | summary:
+  |   datatomovemb: "0"
+  |   excludedbrokersforleadership: '[]'
+  |   excludedbrokersforreplicamove: '[]'
+  |   excludedtopics: '[]'
+  |   intrabrokerdatatomovemb: "0"
+  |   monitoredpartitionspercentage: "100.0"
+  |   numintrabrokerreplicamovements: "0"
+  |   numleadermovements: "0"
+  |   numreplicamovements: "0"
+  |   ondemandbalancednessscoreafter: "100.0"
+  |   ondemandbalancednessscorebefore: "100.0"
+  |   provisionrecommendation: '[ReplicaDistributionGoal] Remove at least 1 broker.'
+  |   provisionstatus: OVER_PROVISIONED
+  |   recentwindows: "3"
+  | version: "1"
+=== #28 t=12297.4 [ubuntu@kafka-tutorial: ~] dur=17.4s enter
+$ juju run kraft/leader rebalance mode=full dryrun=false --wait=10m
+  | Running operation 88 with 1 task
+  |   - task 89 on unit-kraft-1
+  | 
+  | Waiting for task 89...
+  | goalsummary:
+  |   replicadistributiongoal:
+  |     clustermodelstats:
+  |       metadata:
+  |         brokers: "4"
+  |         replicas: "297"
+  |         topics: "11"
+  |       statistics:
+  |         avg:
+  |           cpu: "1.3307331800460815"
+  |           disk: "0.4548346996307373"
+  |           leaderreplicas: "40.75"
+  |           networkinbound: "0.31225669384002686"
+  |           networkoutbound: "0.25585393607616425"
+  |           potentialnwout: "0.271290241740644"
+  |           replicas: "74.25"
+  |           topicreplicas: "6.75"
+  |         max:
+  |           cpu: "1.7579901218414307"
+  |           disk: "1.4370622634887695"
+  |           leaderreplicas: "60"
+  |           networkinbound: "1.0110524892807007"
+  |           networkoutbound: "1.0234157405793667"
+  |           potentialnwout: "1.0234157405793667"
+  |           replicas: "79"
+  |           topicreplicas: "50"
+  |         min:
+  |           cpu: "0.23136912286281586"
+  |           disk: "0.028159141540527344"
+  |           leaderreplicas: "0"
+  |           networkinbound: "0.018998531624674797"
+  |           networkoutbound: "0.0"
+  |           potentialnwout: "0.01424889825284481"
+  |           replicas: "67"
+  |           topicreplicas: "0"
+  |         std:
+  |           cpu: "0.6387403744174913"
+  |           disk: "0.5717622380973303"
+  |           leaderreplicas: "24.221632892932714"
+  |           networkinbound: "0.4091653332900713"
+  |           networkoutbound: "0.44315201482057226"
+  |           potentialnwout: "0.43427016266427365"
+  |           replicas: "5.0682837331783235"
+  |           topicreplicas: "3.352591247629267"
+  |     goal: ReplicaDistributionGoal
+  |     optimizationtimems: "0"
+  |     status: NO-ACTION
+  | loadafteroptimization:
+  |   brokers:
+  |     "100":
+  |       broker: "100"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.21915316581726074"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.12002277374267578"
+  |       diskpct: "2.4153576518797775e-07"
+  |       followernwinrate: "0.0189985304695639"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "1.155110895822986e-09"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.155110895822986e-09"
+  |       pnwoutrate: "0.018998531624674797"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  |     "101":
+  |       broker: "101"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.19754351675510406"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.23409461975097656"
+  |       diskpct: "4.710957874475153e-07"
+  |       followernwinrate: "0.014248892664909363"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.1762290894985199"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.01424889825284481"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     "102":
+  |       broker: "102"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.21974876523017883"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "1.4370622634887695"
+  |       diskpct: "2.891967270967262e-06"
+  |       followernwinrate: "0.0"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "1.0110524892807007"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.0234157405793667"
+  |       pnwoutrate: "1.0234157405793667"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     "103":
+  |       broker: "103"
+  |       brokerstate: ALIVE
+  |       cpupct: "0.028921140357851982"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.02849779650568962"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.02849779650568962"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |   hosts:
+  |     10-60-185-62:
+  |       cpupct: "0.21974876523017883"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "1.4370622634887695"
+  |       diskpct: "2.891967270967262e-06"
+  |       followernwinrate: "0.0"
+  |       host: 10.60.185.62
+  |       leadernwinrate: "1.0110524892807007"
+  |       leaders: "45"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.0234157405793667"
+  |       pnwoutrate: "1.0234157405793667"
+  |       rack: 10.60.185.62
+  |       replicas: "79"
+  |     10-60-185-128:
+  |       cpupct: "0.19754351675510406"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.23409461975097656"
+  |       diskpct: "4.710957874475153e-07"
+  |       followernwinrate: "0.014248892664909363"
+  |       host: 10.60.185.128
+  |       leadernwinrate: "0.1762290894985199"
+  |       leaders: "60"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.01424889825284481"
+  |       rack: 10.60.185.128
+  |       replicas: "67"
+  |     10-60-185-143:
+  |       cpupct: "0.028921140357851982"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.028159141540527344"
+  |       diskpct: "5.666791048847003e-08"
+  |       followernwinrate: "0.02849779650568962"
+  |       host: 10.60.185.143
+  |       leadernwinrate: "0.0"
+  |       leaders: "0"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "0.0"
+  |       pnwoutrate: "0.02849779650568962"
+  |       rack: 10.60.185.143
+  |       replicas: "72"
+  |     10-60-185-178:
+  |       cpupct: "0.21915316581726074"
+  |       diskcapacitymb: "49691512.0"
+  |       diskmb: "0.12002277374267578"
+  |       diskpct: "2.4153576518797775e-07"
+  |       followernwinrate: "0.0189985304695639"
+  |       host: 10.60.185.178
+  |       leadernwinrate: "1.155110895822986e-09"
+  |       leaders: "58"
+  |       networkincapacity: "50000.0"
+  |       networkoutcapacity: "50000.0"
+  |       numcore: "8.0"
+  |       nwoutrate: "1.155110895822986e-09"
+  |       pnwoutrate: "0.018998531624674797"
+  |       rack: 10.60.185.178
+  |       replicas: "79"
+  | summary:
+  |   datatomovemb: "0"
+  |   excludedbrokersforleadership: '[]'
+  |   excludedbrokersforreplicamove: '[]'
+  |   excludedtopics: '[]'
+  |   intrabrokerdatatomovemb: "0"
+  |   monitoredpartitionspercentage: "100.0"
+  |   numintrabrokerreplicamovements: "0"
+  |   numleadermovements: "0"
+  |   numreplicamovements: "0"
+  |   ondemandbalancednessscoreafter: "100.0"
+  |   ondemandbalancednessscorebefore: "100.0"
+  |   provisionrecommendation: '[ReplicaDistributionGoal] Remove at least 1 broker.'
+  |   provisionstatus: OVER_PROVISIONED
+  |   recentwindows: "3"
+  | version: "1"
+=== #29 t=12318.2 [ubuntu@kafka-tutorial: ~] dur=0.0s ctrl-d
+$ 
+  | logout
+=== #30 t=12321.9 [vladimir@Defcontress-U-24: ~/rec/111] dur=0.0s ctrl-d
+$ 
+  | exit

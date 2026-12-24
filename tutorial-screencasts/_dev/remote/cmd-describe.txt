@@ -1,0 +1,7 @@
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --under-replicated-partitions \
+  --bootstrap-server 10.6.78.103:19093 \
+  --command-config '$CONF/client.properties'
+
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --unavailable-partitions \
+  --bootstrap-server 10.6.78.103:19093 \
+  --command-config '$CONF/client.properties'
