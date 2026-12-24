@@ -51,7 +51,7 @@ See the `juju scale-application` [command reference](https://documentation.ubunt
 
 With the `balancer` role, the charm moves some of the existing partitions to the new units once
 Cruise Control has collected enough metrics from them. Without it,
-[reassign partitions](#partition-reassignment) to use the new units.
+[reassign partitions](how-to-manage-units-partition-reassignment) to use the new units.
 
 ### Remove units
 
@@ -90,6 +90,8 @@ juju scale-application kafka <desired-units>
 ````
 
 `````
+
+(how-to-manage-units-partition-reassignment)=
 
 ### Partition reassignment
 
