@@ -248,8 +248,10 @@ timeout 2400 bash -c 'until [ "$(juju status --format json | jq ".applications.k
 
 Moving the partitions can take several minutes. The unit stays in the `juju status` output until
 this is complete. Just before it disappears, the unit may briefly report
-`manual partition reassignment from replicated brokers recommended due to lost partitions on removed storage volumes`.
-This is expected here, and you don't need to do anything.
+`manual partition reassignment from replicated brokers recommended due to lost partitions on removed storage volumes`
+or `application needs to be related with a KRaft controller`, and the `kraft` leader may show
+`awaiting completion of rebalance task` for a few more minutes. This is expected here, and you don't
+need to do anything.
 
 Once the unit is gone, check that no data was left behind. Look for partitions that are
 under-replicated or unavailable:
@@ -339,6 +341,9 @@ summary:
   ondemandbalancednessscorebefore: "85.15942156660185"
   ...
 ```
+
+If both scores are the same, for example `100.0` right after the automatic moves described above,
+the cluster is already balanced and the proposal doesn't move any partitions.
 
 To implement the proposed changes, run the same command but with `dryrun=false`:
 

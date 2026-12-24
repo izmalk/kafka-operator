@@ -389,8 +389,8 @@ juju integrate postgresql-connect-integrator postgresql
 
 <!-- test:wait --seconds 10 -->
 
-Wait 10 seconds for the `postgresql-connect-integrator` application to settle, then integrate it
-with Kafka Connect:
+Wait until `juju status` shows the `postgresql-connect-integrator` unit as `blocked` with the
+`Integrator not ready to start` message, then integrate it with Kafka Connect:
 
 ```shell
 juju integrate postgresql-connect-integrator kafka-connect
@@ -446,8 +446,8 @@ juju integrate opensearch-connect-integrator opensearch
 
 <!-- test:wait --seconds 10 -->
 
-Wait 10 seconds for the `opensearch-connect-integrator` application to settle, then integrate it
-with Kafka Connect:
+Wait until `juju status` shows the `opensearch-connect-integrator` unit as `blocked` with the
+`Integrator not ready to start` message, then integrate it with Kafka Connect:
 
 ```shell
 juju integrate opensearch-connect-integrator kafka-connect
@@ -466,7 +466,7 @@ indicating that the ETL task is running:
 
 ```text
 ...
-opensearch                              blocked      1  opensearch                     2/stable        344  no       1 or more 'replica' shards are not assigned, please scale your application up.
+opensearch                              blocked      1  opensearch                     2/stable        435  no       1 or more 'replica' shards are unassigned, consider scaling up your application.
 ...
 opensearch-connect-integrator/0*  active    idle   14       10.157.174.70   8080/tcp        Task Status: RUNNING    
 postgresql-connect-integrator/0*  active    idle   13       10.157.174.173  8080/tcp        Task Status: RUNNING
@@ -475,7 +475,7 @@ postgresql-connect-integrator/0*  active    idle   13       10.157.174.173  8080
 
 ```{note}
 The `opensearch` application is now `blocked` with the message
-`1 or more 'replica' shards are not assigned, please scale your application up.`
+`1 or more 'replica' shards are unassigned, consider scaling up your application.`
 By default, OpenSearch stores a replica of every index shard on a different unit from the
 original. With a single unit, it can't place these replicas after the integrator creates its
 index. The data is still written and can be searched, so this status is expected in this
@@ -540,7 +540,7 @@ curl -u admin:${OS_PASSWORD} -k -sS "https://${OPENSEARCH_IP}:9200/etl_posts/_se
 -->
 
 <!-- test:assert
-juju status opensearch --format json | jq -e '.applications.opensearch["application-status"] | .current == "active" or (.current == "blocked" and (.message | test("replica. shards are not assigned")))'
+juju status opensearch --format json | jq -e '.applications.opensearch["application-status"] | .current == "active" or (.current == "blocked" and (.message | test("replica. shards are (not assigned|unassigned)")))'
 -->
 
 As a result you get a JSON response containing the search results, which should have five documents.
