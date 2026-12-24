@@ -299,14 +299,16 @@ Neither command should list any partitions.
 
 ## Full cluster rebalancing
 
-Over time, an Apache Kafka cluster in production may develop an imbalance in partition allocation,
+You don't need this step after adding or removing brokers. It is optional, and useful in some cases:
+over time, an Apache Kafka cluster in production may develop an imbalance in partition allocation,
 with some brokers having greater/fewer allocated than others. This can occur as topic load
-fluctuates, partitions are added or removed due to reconfiguration, or new topics are created or
-deleted. Therefore, as part of regular cluster maintenance, administrators should periodically
-redistribute partitions across existing broker units to ensure optimal performance.
+fluctuates, partitions are added or removed due to reconfiguration, new topics are created or
+deleted, or new storage is attached to brokers. In such cases, administrators can redistribute
+partitions across the existing broker units to restore performance.
 
-Unlike `Adding new brokers` or `Removing old brokers`, this includes a full re-shuffle of partition
-allocation across all currently live broker units.
+Unlike the automatic moves described above, this is a full re-shuffle of partition allocation across
+all currently live broker units. For that reason, it can't be used to empty a broker before removing
+it.
 
 To achieve this, run the `rebalance` action with the `mode=full`. You can do it in the "dryrun" mode
 (by default) for now:
