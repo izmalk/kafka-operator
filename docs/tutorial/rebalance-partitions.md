@@ -194,18 +194,21 @@ container paths.
 
 ## Removing old brokers
 
-To safely scale-in an Apache Kafka cluster, we must make sure to carefully move any existing data
-from units about to be removed, to another unit that will persist.
+To safely scale in an Apache Kafka cluster, the data on a broker must move to the remaining brokers
+before its unit is removed. With the `balancer` role deployed, the charm does this for you:
 
-With Cruise Control running, the charm does this for you. When a broker unit is removed, the charm
-first moves the partitions from this broker to the remaining ones, and only then the unit is
-removed.
+1. You ask Juju to remove the unit.
+2. The departing unit delays its removal for as long as its broker holds any partitions.
+3. Meanwhile, the `kraft` leader asks Cruise Control to move those partitions to the remaining
+   brokers.
+4. Once the broker is empty, Juju removes the unit.
 
 ```{note}
 As partition data is replicated across a finite number of units based on the value
 of the Apache Kafka cluster's `replication.factor` property (default value is `3`)
 it is imperative to remove only one broker at a time, to avoid losing all available
-replicas for a given partition.
+replicas for a given partition. Keep at least three brokers, and do not use the `--force` option,
+as it can remove the unit before the data is moved.
 ```
 
 Remove the broker unit `3` that we added in the previous section:
@@ -244,7 +247,55 @@ timeout 2400 bash -c 'until [ "$(juju status --format json | jq ".applications.k
 <!-- test:await-idle --timeout 1200 --allow-blocked opensearch -->
 
 Moving the partitions can take several minutes. The unit stays in the `juju status` output until
-this is complete.
+this is complete. Just before it disappears, the unit may briefly report
+`manual partition reassignment from replicated brokers recommended due to lost partitions on removed storage volumes`.
+This is expected here, and you don't need to do anything.
+
+Once the unit is gone, check that no data was left behind. Look for partitions that are
+under-replicated or unavailable:
+
+`````{tab-set}
+---
+sync-group: substrate
+---
+````{tab-item} VM
+:sync: vm
+
+<!-- test:skip -->
+```shell
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --under-replicated-partitions \
+  --bootstrap-server <unit-ip>:19093 \
+  --command-config '$CONF/client.properties'
+
+juju ssh kafka/leader sudo -i charmed-kafka.topics --describe --unavailable-partitions \
+  --bootstrap-server <unit-ip>:19093 \
+  --command-config '$CONF/client.properties'
+```
+
+````
+
+````{tab-item} K8s
+:sync: k8s
+
+```bash
+juju ssh --container kafka kafka/leader \
+  "/opt/kafka/bin/kafka-topics.sh --describe --under-replicated-partitions \
+  --bootstrap-server <unit-ip>:19093 \
+  --command-config /etc/kafka/client.properties"
+
+juju ssh --container kafka kafka/leader \
+  "/opt/kafka/bin/kafka-topics.sh --describe --unavailable-partitions \
+  --bootstrap-server <unit-ip>:19093 \
+  --command-config /etc/kafka/client.properties"
+```
+
+````
+
+`````
+
+<!-- test:retry --timeout 600 --interval 30 --description "All partitions replicated and available" -- partitions_healthy -->
+
+Neither command should list any partitions.
 
 ## Full cluster rebalancing
 

@@ -195,3 +195,29 @@ broker_has_partitions() {
     echo "Broker ${broker_id} hosts ${count:-0} partitions."
     [[ "${count:-0}" -gt 0 ]]
 }
+
+# ---------------------------------------------------------------------------
+# partitions_healthy – succeed if no partition is under-replicated or
+# unavailable.
+#
+# Usage:
+#   partitions_healthy
+#
+# Describes the affected topic partitions through the `kafka` leader and
+# prints them if there are any.
+# ---------------------------------------------------------------------------
+partitions_healthy() {
+    local ip filter output
+    ip=$(juju show-unit kafka/0 --format json | jq -r '."kafka/0"."public-address"') || return 1
+    for filter in --under-replicated-partitions --unavailable-partitions; do
+        output=$(
+            juju ssh kafka/leader sudo -i charmed-kafka.topics --describe "$filter" \
+                --bootstrap-server "${ip}:19093" \
+                --command-config '$CONF/client.properties' 2>/dev/null
+        ) || return 1
+        if grep -q 'Partition:' <<<"$output"; then
+            echo "$output"
+            return 1
+        fi
+    done
+}
