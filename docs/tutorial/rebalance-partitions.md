@@ -175,7 +175,7 @@ The output should be similar to the one below, with partitions assigned to broke
     {
       "partitions": [
         {
-          "partition": "__KafkaCruiseControlPartitionMetricSamples-10",
+          "partition": "__KafkaCruiseControlModelTrainingSamples-10",
           "size": 0,
           "offsetLag": 0,
           "isFuture": false
